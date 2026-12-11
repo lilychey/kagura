@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>神楽坂ガイドナビ</title>
-<meta name="claude:search" content="A field tool for a walking-tour guide in Kagurazaka, Tokyo. The guide picks a start point, client type and available time, and the page builds a walking route on a map drawn from OpenStreetMap data that can be panned and zoomed; tapping any stop shows an English talking script, key facts and a conversation hook. Stops link out to Google Maps for walking directions, and the guide can add their own photos to each stop. It also has a tour timer, stock guiding phrases and private notes per stop, like a pocket guidebook or tour-guide cheat sheet app.">
+<meta name="claude:search" content="A field tool for a walking-tour guide in Kagurazaka, Tokyo. The guide picks a start point, client type and available time, and the page builds a walking route on a map drawn from OpenStreetMap data that can be panned and zoomed; tapping any stop shows an English talking script, key facts and a conversation hook. Stops link out to Google Maps for walking directions, and the guide can add their own photos to each stop. A 360-degree virtual walk lets the guide look around each stop full-screen, with arrows pointing to the previous and next stops, like a street-level panorama tour; real 360 photos can be added per stop, and a labelled compass sample stands in until they are. It also has a tour timer, stock guiding phrases and private notes per stop, like a pocket guidebook or tour-guide cheat sheet app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,27 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{position:static;padding:10px}.panel{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){header h1{font-size:22px}.row{grid-template-columns:minmax(0,1fr)}.core{font-size:17px}}
+
+/* 360° viewer */
+.vr{position:fixed;inset:0;z-index:50;background:#05060a;color:#fff}
+.vr[hidden],.vr [hidden]{display:none!important}
+#pano{position:absolute;inset:0}
+.vtop{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px 28px;background:linear-gradient(#000b,#0000);pointer-events:none}
+.vtop>*{pointer-events:auto}#vrx{white-space:nowrap;flex:none}.vtop b{display:block;font-size:18px;line-height:1.3}.vtop small{font-size:13px;opacity:.85}
+.vbot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:28px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c)}
+.vr button,.vr .vbtn{font:inherit;font-size:14px;font-weight:700;min-height:40px;display:inline-flex;align-items:center;gap:4px;background:#ffffff22;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:6px 14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vr button:disabled{opacity:.35;cursor:default}.vr button.on{background:var(--ver);border-color:var(--ver)}
+.vr .vbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.vr button:focus-visible,.vr .vbtn:focus-within{outline:3px solid #ffd27a;outline-offset:2px}
+.vbadge{display:inline-block;margin-top:4px;font-size:12px;padding:1px 8px;border-radius:999px;background:#ffffff2a}.vbadge.mine{background:#1f7a8c}
+.vscript{flex:1 0 100%;max-width:640px;margin:0 auto 4px;max-height:38vh;overflow:auto;background:#101425ee;border:1px solid #ffffff33;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.65}
+.vscript h4{margin:6px 0 2px;font-size:12px;letter-spacing:.06em;color:#ffd27a}.vscript p{margin:0 0 6px}
+.vhelp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center;font-size:14px;opacity:.85;pointer-events:none}
+.pnlm-hotspot-base.hsnav{cursor:pointer;width:0;height:0}
+.hsnav span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:var(--ver);color:#fff;padding:6px 14px;border-radius:999px;font:700 14px/1.35 "Zen Kaku Gothic New",system-ui,sans-serif;border:2px solid #fff;box-shadow:0 3px 12px #000a}
+.hsnav.p span{background:#1f2a5c}.hsnav small{font-weight:400;font-size:12px}
+.vrbtn{font-weight:700}
+.vr .pnlm-compass{bottom:auto;top:64px;right:12px}
 </style>
 </head>
 <body>
@@ -99,6 +120,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
     <section id="phr" hidden></section>
   </div>
 </main>
+<div class="vr" id="vr" hidden role="dialog" aria-modal="true" aria-labelledby="vrn">
+  <div id="pano"></div><div class="vhelp" id="vrh">読み込み中…</div>
+  <div class="vtop"><div><b id="vrn"></b><small id="vrs"></small><br><span class="vbadge" id="vrb"></span></div><button id="vrx">閉じる ✕</button></div>
+  <div class="vbot"><div class="vscript" id="vrc" hidden></div><button id="vrp">← 前の地点</button><button id="vrt" aria-pressed="false">台本</button><button id="vrcal">この向き＝次の地点</button><button id="vrg" hidden>ジャイロ</button><label class="vbtn">360°写真を登録<input type="file" id="pnin" accept="image/*"></label><button id="vrdel" hidden>写真を削除</button><button id="vrnx">次の地点 →</button></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -222,10 +248,10 @@ const gmDir=(a,b)=>`${GM}dir/?api=1&origin=${enc(Q[a])}&destination=${enc(Q[b])}
 const gmRoute=ids=>{const r=ids.slice(0,10);return `${GM}dir/?api=1&origin=${enc(Q[r[0]])}&destination=${enc(Q[r[r.length-1]])}${r.length>2?'&waypoints='+r.slice(1,-1).map(i=>enc(Q[i])).join('%7C'):''}&travelmode=walking`};
 const CC={shrine:'#b8322a',geisha:'#7a3e8e',food:'#c98a12',history:'#1f2a5c',local:'#1f7a8c'};
 const CAT=s=>s.tg.includes('shrine')?'shrine':s.tg.includes('geisha')?'geisha':(s.tg.includes('food')||s.tg.includes('shop'))?'food':s.tg.includes('history')?'history':'local';
-const PHOTOS={};let db=null;
-function idb(){return new Promise(res=>{try{const q=indexedDB.open('kgz-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
+const PHOTOS={},PANO={};let db=null;
+function idb(){return new Promise(res=>{try{const q=indexedDB.open('kgz-photos',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p');if(!d.objectStoreNames.contains('pano'))d.createObjectStore('pano')};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
 function putPhotos(id){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(PHOTOS[id]||[],id)}catch(e){}}
-async function loadPhotos(){db=await idb();if(!db)return;await new Promise(res=>{try{const t=db.transaction('p').objectStore('p').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHOTOS[c.key]=c.value;c.continue()}else res()};t.onerror=res}catch(e){res()}})}
+async function loadPhotos(){db=await idb();if(!db)return;await new Promise(res=>{try{const t=db.transaction('pano').objectStore('pano').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PANO[c.key]=c.value;c.continue()}else res()};t.onerror=res}catch(e){res()}});await new Promise(res=>{try{const t=db.transaction('p').objectStore('p').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHOTOS[c.key]=c.value;c.continue()}else res()};t.onerror=res}catch(e){res()}})}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 const ph1=id=>(PHOTOS[id]||[])[0];
 const TYPES=[['first','初来日'],['history','歴史好き'],['food','グルメ'],['experience','体験重視'],['kids','家族・子ども'],['senior','シニア'],['repeat','リピーター'],['architecture','建築好き'],['literature','文学・映画'],['vip','VIP'],['photo','写真好き']];
@@ -275,7 +301,7 @@ function drawPlan(){const T=route.length?route[route.length-1].at+byId[route[rou
   <div class="chips" style="margin-top:10px"><button class="chip" id="rain" aria-pressed="${st.rain}">雨の日</button><button class="chip" id="sun" aria-pressed="${st.sun}">日曜日</button>${st.inc.length||st.exc.length?'<button class="chip" id="reset">手動の追加・除外をリセット</button>':''}</div>
   ${st.sun?'<p class="note">日曜は神楽坂通りが歩行者天国です。歩きやすい反面、混雑します。</p>':''}
   <div class="sum"><span>${route.length}か所</span><b>約${fmt(T)}</b><span class="walk">滞在＋徒歩の目安</span></div>
-  ${route.length>1?(()=>{const c=route[st.now],n=route[st.now+1];return `<div class="nextcard"><span class="lb">いまの地点 ${st.now+1}/${route.length}</span><span class="big">${esc(byId[c.id].ja)}</span>${n?`<span class="lb">次：${esc(byId[n.id].ja)}（徒歩 約${n.w}分）</span>`:'<span class="lb">最後の地点です</span>'}<div class="acts" style="margin:0"><button class="btn" data-go="${c.id}">台本を見る</button>${n?`<a class="btn" href="${gmDir(c.id,n.id)}" target="_blank" rel="noopener">次への道順（Googleマップ）</a>`:''}</div></div>`})():''}
+  ${route.length>1?(()=>{const c=route[st.now],n=route[st.now+1];return `<div class="nextcard"><span class="lb">いまの地点 ${st.now+1}/${route.length}</span><span class="big">${esc(byId[c.id].ja)}</span>${n?`<span class="lb">次：${esc(byId[n.id].ja)}（徒歩 約${n.w}分）</span>`:'<span class="lb">最後の地点です</span>'}<div class="acts" style="margin:0"><button class="btn" data-go="${c.id}">台本を見る</button><button class="btn" data-vr="${c.id}">360°で見る</button>${n?`<a class="btn" href="${gmDir(c.id,n.id)}" target="_blank" rel="noopener">次への道順（Googleマップ）</a>`:''}</div></div>`})():''}
   <div class="timer"><span class="clock" id="clock">--:--</span><span class="st" id="stt"></span><span style="flex:1"></span>
   <button class="btn main" id="go">${st.t0?'リセット':'ツアー開始'}</button><button class="btn" id="next">次の地点へ</button></div>
   <ol class="route">${route.map((r,i)=>{const s=byId[r.id];return`<li data-id="${s.id}" class="${i===st.now?'now':''}"><span class="num">${i+1}</span><span class="nm">${ph1(s.id)?`<img class="thumb" src="${ph1(s.id)}" alt="">`:''}<span><b>${esc(s.ja)}</b><br><span class="walk">${i?`徒歩 約${r.w}分 · `:''}滞在 ${s.m}分</span></span></span><span class="t">${r.at}分〜</span></li>`}).join('')}</ol>
@@ -294,7 +320,7 @@ function drawSpot(){const el=document.getElementById('spot'),s=byId[st.sel];
   <h3>More（関心があれば）</h3><ul class="more">${s.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
   <h3>Hook（問いかけ）</h3><p class="hook">${esc(s.hook)}</p>
   <h3>自分用メモ（トイレ位置・店の営業日など）</h3><textarea id="memo" placeholder="メモと写真はこの端末のブラウザにだけ保存されます">${esc(notes[s.id]||'')}</textarea>
-  <div class="acts"><button class="btn main" id="tog">${inR?'ルートから外す':'ルートに追加'}</button><button class="btn" id="copy">Coreをコピー</button><a class="btn" href="${gmSpot(s.id)}" target="_blank" rel="noopener">Googleマップで開く</a>${i>=0&&i<route.length-1?`<a class="btn" href="${gmDir(s.id,route[i+1].id)}" target="_blank" rel="noopener">次への道順</a>`:''}<label class="addph">写真を追加<input type="file" id="phin" accept="image/*" multiple></label>${i>=0&&i<route.length-1?'<button class="btn" id="nx">次の地点 →</button>':''}</div>`;
+  <div class="acts"><button class="btn main vrbtn" data-vr="${s.id}">360°で見る${PANO[s.id]?'':'（サンプル）'}</button><button class="btn" id="tog">${inR?'ルートから外す':'ルートに追加'}</button><button class="btn" id="copy">Coreをコピー</button><a class="btn" href="${gmSpot(s.id)}" target="_blank" rel="noopener">Googleマップで開く</a>${i>=0&&i<route.length-1?`<a class="btn" href="${gmDir(s.id,route[i+1].id)}" target="_blank" rel="noopener">次への道順</a>`:''}<label class="addph">写真を追加<input type="file" id="phin" accept="image/*" multiple></label>${i>=0&&i<route.length-1?'<button class="btn" id="nx">次の地点 →</button>':''}</div>`;
   list('')}
 function list(q){const el=document.getElementById('ql');if(!el)return;if(!q){el.innerHTML='';return}
   const r=S.filter(s=>(s.ja+s.en+s.facts.join('')).toLowerCase().includes(q.toLowerCase()));
@@ -341,6 +367,76 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,li[data-i
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.id)}});
 document.addEventListener('change',async e=>{if(e.target.id==='phin'){const id=st.sel,fs=[...e.target.files];let ok=0;for(const f of fs){try{(PHOTOS[id]=PHOTOS[id]||[]).push(await shrink(f));ok++}catch(err){}}putPhotos(id);drawSpot();drawPlan();toast(ok?`写真を${ok}枚追加しました`:'写真を読み込めませんでした');return}if(e.target.id==='start'){st.start=e.target.value;st.exc=st.exc.filter(x=>x!==st.start);st.now=0;render()}if(e.target.id==='time'){st.time=+e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='memo'){notes[st.sel]=e.target.value;SV('kgz-notes',notes)}if(e.target.id==='q')list(e.target.value)});
+
+/* ---- 360° tour ----
+   写真の差し込み方は2通り:
+   1) アプリ内で「360°写真を登録」(この端末に保存)
+   2) 公開版に焼き込む: pano/<地点id>.jpg を置く（例 pano/akagi.jpg）。見つかれば自動で使われる。
+      向きを固定したいときは PANO_FILES に north を書く（例 akagi:{north:35}）。 */
+const PANO_FILES={};
+const PN='https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/';
+const NORTH=LS('kgz-north',{}),FILEOK={};
+const vr={id:null,viewer:null,kind:'',ret:null,gyro:false};
+const norm=a=>((a%360)+540)%360-180;
+function bearing(a,b){const t=Math.PI/180,dn=(b.lon-a.lon)*t,y=Math.sin(dn)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos(dn);return(Math.atan2(y,x)/t+360)%360}
+function seq(id){const r=route.map(x=>x.id);return r.includes(id)?r:S.map(s=>s.id)}
+function nbrs(id){const L=seq(id),i=L.indexOf(id);return{p:L[i-1],n:L[i+1],i,L}}
+let pnP;function loadPN(){if(window.pannellum)return Promise.resolve();return pnP||(pnP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=PN+'pannellum.css';document.head.append(l);const s=document.createElement('script');s.src=PN+'pannellum.js';s.onload=res;s.onerror=()=>{pnP=null;s.remove();rej()};document.head.append(s)}))}
+function sampleFor(id){const s=byId[id],c=document.createElement('canvas'),W=2048,H=1024;c.width=W;c.height=H;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,H/2);gr.addColorStop(0,'#2b4a7a');gr.addColorStop(1,'#a9c4dc');g.fillStyle=gr;g.fillRect(0,0,W,H/2);
+  gr=g.createLinearGradient(0,H/2,0,H);gr.addColorStop(0,'#8c8274');gr.addColorStop(1,'#3a352f');g.fillStyle=gr;g.fillRect(0,H/2,W,H/2);
+  g.strokeStyle='#ffffffaa';g.lineWidth=3;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  g.textAlign='center';g.textBaseline='middle';const X=d=>((d/360+.5)%1)*W;
+  for(let d=0;d<360;d+=15){g.strokeStyle='#ffffff66';g.lineWidth=d%90?1:3;g.beginPath();g.moveTo(X(d),H/2-(d%45?10:24));g.lineTo(X(d),H/2+(d%45?10:24));g.stroke()}
+  g.fillStyle='#fff';g.font='bold 56px "Zen Kaku Gothic New",sans-serif';for(const[d,t]of[[0,'北 N'],[90,'東 E'],[180,'南 S'],[270,'西 W']])g.fillText(t,X(d),H/2-64);
+  g.font='bold 40px "Zen Kaku Gothic New",sans-serif';for(const d of[0,120,240]){g.fillStyle='#ffffffee';g.fillText(s.ja,X(d+60),H/2-150);g.fillStyle='#ffd27a';g.font='28px "Zen Kaku Gothic New",sans-serif';g.fillText('サンプル（360°写真 未登録）',X(d+60),H/2+70);g.font='bold 40px "Zen Kaku Gothic New",sans-serif'}
+  return c.toDataURL('image/jpeg',.85)}
+function probe(id){if(id in FILEOK)return Promise.resolve(FILEOK[id]);const src=(PANO_FILES[id]&&PANO_FILES[id].src)||`pano/${id}.jpg`;
+  return new Promise(res=>{const im=new Image();im.onload=()=>res(FILEOK[id]={src,r:im.naturalWidth/im.naturalHeight});im.onerror=()=>res(FILEOK[id]=null);im.src=src})}
+async function srcFor(id){if(PANO[id])return{src:PANO[id].img,r:PANO[id].r,kind:'mine'};const f=await probe(id);if(f)return{...f,kind:'file'};return{src:sampleFor(id),r:2,kind:'sample'}}
+function northOf(id){return NORTH[id]!=null?NORTH[id]:(PANO_FILES[id]&&PANO_FILES[id].north)||0}
+async function openVR(id){vr.ret=document.activeElement;const el=document.getElementById('vr');el.hidden=false;document.body.style.overflow='hidden';document.getElementById('vrx').focus();
+  document.getElementById('vrh').textContent='読み込み中…';
+  try{await loadPN()}catch(e){document.getElementById('vrh').textContent='360°ビューアを読み込めませんでした。通信状態を確認してください。';return}
+  show(id)}
+function closeVR(){if(vr.viewer){try{vr.viewer.destroy()}catch(e){}vr.viewer=null}vr.gyro=false;document.getElementById('vr').hidden=true;document.body.style.overflow='';const id=vr.id;vr.id=null;if(id)open(id);if(vr.ret&&vr.ret.isConnected)vr.ret.focus()}
+async function show(id){vr.id=id;const s=byId[id],{p,n,i,L}=nbrs(id),src=await srcFor(id);if(vr.id!==id)return;vr.kind=src.kind;
+  const north=northOf(id),r=src.r,full=Math.abs(r-2)<.08,haov=full?360:Math.min(360,r*60),vaov=full?180:haov/r;
+  const hs=[];for(const[k,t]of[['n',n],['p',p]])if(t){const yaw=norm(bearing(s,byId[t])-north);if(!full&&Math.abs(yaw)>haov/2)continue;
+    hs.push({yaw,pitch:-6,cssClass:'hsnav '+k,createTooltipFunc:d=>{const e=document.createElement('span');e.innerHTML=`${k==='n'?'▲ 次':'▼ 前'}：${esc(byId[t].ja)}<br><small>徒歩 約${walkMin(s,byId[t])}分</small>`;d.append(e)},clickHandlerFunc:()=>go(t)})}
+  const tgt=n||p,y0=full&&tgt?norm(bearing(s,byId[tgt])-north):0;
+  if(vr.viewer){try{vr.viewer.destroy()}catch(e){}}
+  document.getElementById('vrh').textContent='';
+  vr.viewer=pannellum.viewer('pano',{type:'equirectangular',panorama:src.src,autoLoad:true,haov,vaov,vOffset:0,northOffset:north,compass:full,yaw:y0,pitch:0,hfov:100,minHfov:35,maxHfov:120,showZoomCtrl:false,showFullscreenCtrl:false,hotSpots:hs,
+    strings:{loadingLabel:'読み込み中…',loadButtonLabel:'クリックで表示',genericWebGLError:'この端末では360°表示を使えません（WebGL非対応）',noPanoramaError:'写真が指定されていません',fileAccessError:'写真を開けませんでした',iOS8WebGLError:'この端末では表示できません'}});
+  vr.viewer.on('load',()=>{if(vr.gyro)startGyro(true)});
+  setTimeout(()=>{if(vr.viewer&&vr.viewer.isOrientationSupported&&vr.viewer.isOrientationSupported())document.getElementById('vrg').hidden=false},800);
+  document.getElementById('vrn').textContent=s.ja;
+  document.getElementById('vrs').textContent=`${s.en} · ${i+1}/${L.length}${route.some(x=>x.id===id)?'（ルート順）':'（全地点の順）'}`;
+  const b=document.getElementById('vrb');b.textContent={mine:'360°写真（この端末に登録）',file:'360°写真',sample:'サンプル画像：写真を登録すると差し替わります'}[src.kind]+(full||src.kind==='sample'?'':' · 部分パノラマ');b.className='vbadge'+(src.kind==='sample'?'':' mine');
+  document.getElementById('vrp').disabled=!p;document.getElementById('vrnx').disabled=!n;document.getElementById('vrcal').disabled=!tgt||!full;
+  document.getElementById('vrcal').textContent=n?'この向き＝次の地点':'この向き＝前の地点';
+  document.getElementById('vrdel').hidden=src.kind!=='mine';
+  const sc=document.getElementById('vrc');sc.innerHTML=`<h4>CORE</h4><p>${esc(s.core)}</p><h4>HOOK</h4><p>${esc(s.hook)}</p>`;
+  st.sel=id}
+function go(t){const ri=route.findIndex(x=>x.id===t);if(ri>=0){st.now=ri;drawPlan()}show(t)}
+async function startGyro(quiet){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&!quiet){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}vr.viewer.startOrientation();vr.gyro=true}catch(e){vr.gyro=false;if(!quiet)toast('ジャイロを使えませんでした')}document.getElementById('vrg').classList.toggle('on',vr.gyro)}
+function shrinkPano(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,4096/im.width,4096/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({img:c.toDataURL('image/jpeg',.85),r:im.width/im.height})};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vr)return openVR(b.dataset.vr);
+  if(!vr.id&&b.id!=='vrx')return;
+  switch(b.id){case'vrx':return closeVR();
+  case'vrp':case'vrnx':{const{p,n}=nbrs(vr.id),t=b.id==='vrp'?p:n;if(t)go(t);return}
+  case'vrt':{const sc=document.getElementById('vrc');sc.hidden=!sc.hidden;b.classList.toggle('on',!sc.hidden);b.setAttribute('aria-pressed',!sc.hidden);return}
+  case'vrcal':{const{p,n}=nbrs(vr.id),t=n||p;if(!t||!vr.viewer)return;const s=byId[vr.id];NORTH[vr.id]=norm(bearing(s,byId[t])-vr.viewer.getYaw());SV('kgz-north',NORTH);show(vr.id);return toast('向きを合わせました。矢印が実際の方向を指します')}
+  case'vrg':if(vr.gyro){vr.viewer.stopOrientation();vr.gyro=false;b.classList.remove('on')}else startGyro(false);return
+  case'vrdel':{const id=vr.id;delete PANO[id];delete NORTH[id];SV('kgz-north',NORTH);try{db&&db.transaction('pano','readwrite').objectStore('pano').delete(id)}catch(err){}show(id);return toast('360°写真を削除しました')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vr.id)closeVR()});
+document.addEventListener('change',async e=>{if(e.target.id!=='pnin'||!vr.id)return;const id=vr.id,f=e.target.files[0];e.target.value='';if(!f)return;
+  document.getElementById('vrh').textContent='写真を読み込み中…';
+  try{PANO[id]=await shrinkPano(f);try{db&&db.transaction('pano','readwrite').objectStore('pano').put(PANO[id],id)}catch(err){}delete NORTH[id];SV('kgz-north',NORTH);await show(id);
+    toast(Math.abs(PANO[id].r-2)<.08?'登録しました。次の地点の方を向いて「この向き＝次の地点」を押してください':'登録しました（2:1でないため部分パノラマとして表示）')}
+  catch(err){document.getElementById('vrh').textContent='';toast('写真を読み込めませんでした')}});
 render();tab('plan');loadPhotos().then(()=>{drawPlan();drawSpot()});
 }
 </script>
