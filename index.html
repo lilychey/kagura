@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>神楽坂ガイドナビ</title>
-<meta name="claude:search" content="A field tool for a walking-tour guide in Kagurazaka, Tokyo. The guide picks a start point, client type and available time, and the page builds a walking route on a simplified illustrated map; tapping any stop shows an English talking script, key facts and a conversation hook. It also has a tour timer, stock guiding phrases and private notes per stop, like a pocket guidebook or tour-guide cheat sheet app.">
+<meta name="claude:search" content="A field tool for a walking-tour guide in Kagurazaka, Tokyo. The guide picks a start point, client type and available time, and the page builds a walking route on a simplified illustrated map; tapping any stop shows an English talking script, key facts and a conversation hook. Stops link out to Google Maps for walking directions, and the guide can add their own photos to each stop. It also has a tour timer, stock guiding phrases and private notes per stop, like a pocket guidebook or tour-guide cheat sheet app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,17 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:16px;padding:8px 10px
 .toast.on{opacity:1}
 svg text{font-family:"Zen Kaku Gothic New",sans-serif}
 .mk{cursor:pointer}#map>text,#map>path,#map>polyline{pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:6px 2px 0}.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;border:3px solid;margin-right:5px;vertical-align:-2px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.nm{display:flex;gap:10px;align-items:center}.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none}
+.photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0 4px;padding-bottom:4px}
+.photos figure{margin:0;flex:none;width:min(80%,340px);scroll-snap-align:start;position:relative}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.photos figure button{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 10px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.addph{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px dashed var(--mute);cursor:pointer;font-size:15px}
+.addph input{position:absolute;width:1px;height:1px;opacity:0}
+.nextcard{display:grid;gap:8px;margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid var(--ver)}
+.nextcard .lb{font-size:13px;color:var(--mute)}.nextcard .big{font-size:20px;font-weight:900;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{position:static;padding:10px}.panel{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){header h1{font-size:22px}.row{grid-template-columns:minmax(0,1fr)}.core{font-size:17px}}
@@ -74,6 +85,7 @@ svg text{font-family:"Zen Kaku Gothic New",sans-serif}
 <main>
   <div class="mapwrap">
     <svg id="map" viewBox="0 0 1000 720" role="img" aria-label="神楽坂の簡略地図"></svg>
+    <div class="legend"><span><i style="border-color:#b8322a"></i>寺社</span><span><i style="border-color:#7a3e8e"></i>花街・路地</span><span><i style="border-color:#c98a12"></i>食・店</span><span><i style="border-color:#1f2a5c"></i>歴史</span><span><i style="border-color:#1f7a8c"></i>暮らし・体験</span><span><i style="border-color:var(--ver);background:var(--ver)"></i>ルート上</span></div>
     <p class="note">簡略図です。位置と徒歩時間は目安です。地点をタップすると情報が開きます。</p>
   </div>
   <div class="panel">
@@ -181,6 +193,19 @@ more:["They hold Noh performances for international visitors."],
 hook:"Have you ever seen Noh theater?"}
 ];
 const ORDER=S.map(s=>s.id), byId=Object.fromEntries(S.map(s=>[s.id,s]));
+const Q={iidabashi:'JR飯田橋駅 西口',daijingu:'東京大神宮',dori:'神楽坂下 交差点',shops:'志満金 神楽坂',rakuzan:'楽山 神楽坂',katsuno:'かつのとうふ 神楽坂',atamiyu:'熱海湯 神楽坂',kaidan:'熱海湯階段 神楽坂',kenban:'東京神楽坂組合 見番',shindo:'芸者新道 神楽坂',kakurenbo:'かくれんぼ横丁 神楽坂',hyogo:'兵庫横丁 神楽坂',bishamon:'毘沙門天 善國寺',oldshops:'相馬屋 神楽坂',tsukudo:'筑土八幡神社',ue:'神楽坂上 交差点',domyo:'道明 神楽坂',baikatei:'梅花亭 神楽坂',lakagu:'la kagu 神楽坂',akagi:'赤城神社 新宿区',park:'あかぎ児童遊園',yarai:'矢来能楽堂'};
+const GM='https://www.google.com/maps/',enc=encodeURIComponent;
+const gmSpot=id=>`${GM}search/?api=1&query=${enc(Q[id])}`;
+const gmDir=(a,b)=>`${GM}dir/?api=1&origin=${enc(Q[a])}&destination=${enc(Q[b])}&travelmode=walking`;
+const gmRoute=ids=>{const r=ids.slice(0,10);return `${GM}dir/?api=1&origin=${enc(Q[r[0]])}&destination=${enc(Q[r[r.length-1]])}${r.length>2?'&waypoints='+r.slice(1,-1).map(i=>enc(Q[i])).join('%7C'):''}&travelmode=walking`};
+const CC={shrine:'#b8322a',geisha:'#7a3e8e',food:'#c98a12',history:'#1f2a5c',local:'#1f7a8c'};
+const CAT=s=>s.tg.includes('shrine')?'shrine':s.tg.includes('geisha')?'geisha':(s.tg.includes('food')||s.tg.includes('shop'))?'food':s.tg.includes('history')?'history':'local';
+const PHOTOS={};let db=null;
+function idb(){return new Promise(res=>{try{const q=indexedDB.open('kgz-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function putPhotos(id){if(!db)return;try{db.transaction('p','readwrite').objectStore('p').put(PHOTOS[id]||[],id)}catch(e){}}
+async function loadPhotos(){db=await idb();if(!db)return;await new Promise(res=>{try{const t=db.transaction('p').objectStore('p').openCursor();t.onsuccess=()=>{const c=t.result;if(c){PHOTOS[c.key]=c.value;c.continue()}else res()};t.onerror=res}catch(e){res()}})}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+const ph1=id=>(PHOTOS[id]||[])[0];
 const TYPES=[['first','初来日'],['history','歴史好き'],['food','グルメ'],['experience','体験重視'],['kids','家族・子ども'],['senior','シニア'],['repeat','リピーター'],['architecture','建築好き'],['literature','文学・映画'],['vip','VIP'],['photo','写真好き']];
 const W={first:{first:3,shrine:1,geisha:2,food:1,photo:1},history:{history:3,shrine:2,geisha:1,literature:1},food:{food:3,shop:1,local:1},experience:{experience:3,shrine:1,food:1},kids:{kids:3,food:1,first:1,stairs:-3,literature:-2},senior:{stairs:-6,far:-3,first:1,shrine:1,food:1},repeat:{repeat:3,local:2,geisha:2,first:-1},architecture:{architecture:3,photo:1,history:1},literature:{literature:3,history:1,shop:1},vip:{vip:3,shop:2,food:1,geisha:1},photo:{photo:3,geisha:1,shrine:1}};
 const PH=[['移動','Let\'s move on. / Please follow me.','It\'s just around the corner.'],['注目','Take a look at this.','Here\'s a fun fact.'],['安全','Watch your step — the stones are slippery.','Mind the car. Let\'s stay on the left.'],['坂・階段','There are some stairs ahead. Take your time.','Would you like a short break?'],['お手洗い','There\'s a restroom here. Would anyone like to use it?','The next restroom is in about 30 minutes.'],['路地のマナー','People live here, so let\'s keep our voices down.','Please don\'t stand in front of the doors.'],['芸者','If we see a geisha, please give her space.','Photos only if she says it\'s OK.'],['店','Please ask before taking photos inside.','Let\'s not eat while walking here.'],['反応を聞く','Is there something like this in your country?','Have you seen anything like this before?'],['時間','We have about 10 minutes here.','We\'re a little behind, so I\'ll keep this short.'],['知らない時','Great question — let me check and get back to you.','I\'ve heard a few different stories. One is…'],['締め','That\'s the end of our tour. Thank you so much for joining me!','Have a wonderful time in Tokyo!']];
@@ -212,7 +237,7 @@ function drawMap(){const pts=route.map(r=>byId[r.id]),num=Object.fromEntries(rou
   <text x="440" y="60" font-size="18" fill="var(--mute)">大久保通り</text><text x="360" y="300" font-size="18" fill="var(--mute)" transform="rotate(33 360 300)">神楽坂通り</text>
   <polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="var(--ver)" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/>`;
   for(const s of S){const n=num[s.id],sel=st.sel===s.id;
-    h+=`<g class="mk" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.ja)}">${n?`<circle cx="${s.x}" cy="${s.y}" r="${sel?24:19}" fill="var(--ver)" stroke="${sel?'var(--ink)':'#fff'}" stroke-width="3"/><text x="${s.x}" y="${s.y+7}" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">${n}</text>`:`<circle cx="${s.x}" cy="${s.y}" r="${sel?16:11}" fill="var(--land)" stroke="${sel?'var(--ver)':'var(--ind)'}" stroke-width="4"/>`}
+    h+=`<g class="mk" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.ja)}">${n?`<circle cx="${s.x}" cy="${s.y}" r="${sel?24:19}" fill="var(--ver)" stroke="${sel?'var(--ink)':'#fff'}" stroke-width="3"/><text x="${s.x}" y="${s.y+7}" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">${n}</text>`:`<circle cx="${s.x}" cy="${s.y}" r="${sel?16:11}" fill="var(--land)" stroke="${sel?'var(--ver)':CC[CAT(s)]}" stroke-width="5"/>`}
     <circle cx="${s.x}" cy="${s.y}" r="30" fill="transparent"/>${n||sel?`<text x="${s.x+(s.x>800?-28:28)}" y="${s.y-14}" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="${s.x>800?'end':'start'}" paint-order="stroke" stroke="var(--land)" stroke-width="5">${esc(s.ja.split('（')[0].split('・')[0])}</text>`:''}</g>`}
   map.innerHTML=h}
 const fmt=m=>m>=60?`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`:m+'分';
@@ -224,22 +249,26 @@ function drawPlan(){const T=route.length?route[route.length-1].at+byId[route[rou
   <div class="chips" style="margin-top:10px"><button class="chip" id="rain" aria-pressed="${st.rain}">雨の日</button><button class="chip" id="sun" aria-pressed="${st.sun}">日曜日</button>${st.inc.length||st.exc.length?'<button class="chip" id="reset">手動の追加・除外をリセット</button>':''}</div>
   ${st.sun?'<p class="note">日曜は神楽坂通りが歩行者天国です。歩きやすい反面、混雑します。</p>':''}
   <div class="sum"><span>${route.length}か所</span><b>約${fmt(T)}</b><span class="walk">滞在＋徒歩の目安</span></div>
+  ${route.length>1?(()=>{const c=route[st.now],n=route[st.now+1];return `<div class="nextcard"><span class="lb">いまの地点 ${st.now+1}/${route.length}</span><span class="big">${esc(byId[c.id].ja)}</span>${n?`<span class="lb">次：${esc(byId[n.id].ja)}（徒歩 約${n.w}分）</span>`:'<span class="lb">最後の地点です</span>'}<div class="acts" style="margin:0"><button class="btn" data-go="${c.id}">台本を見る</button>${n?`<a class="btn" href="${gmDir(c.id,n.id)}" target="_blank" rel="noopener">次への道順（Googleマップ）</a>`:''}</div></div>`})():''}
   <div class="timer"><span class="clock" id="clock">--:--</span><span class="st" id="stt"></span><span style="flex:1"></span>
   <button class="btn main" id="go">${st.t0?'リセット':'ツアー開始'}</button><button class="btn" id="next">次の地点へ</button></div>
-  <ol class="route">${route.map((r,i)=>{const s=byId[r.id];return`<li data-id="${s.id}" class="${i===st.now?'now':''}"><span class="num">${i+1}</span><span><b>${esc(s.ja)}</b><br><span class="walk">${i?`徒歩 約${r.w}分 · `:''}滞在 ${s.m}分</span></span><span class="t">${r.at}分〜</span></li>`}).join('')}</ol>
-  <p class="note">地図や一覧の地点をタップすると台本が開きます。スポット情報から地点の追加・除外もできます。</p>`;
+  <ol class="route">${route.map((r,i)=>{const s=byId[r.id];return`<li data-id="${s.id}" class="${i===st.now?'now':''}"><span class="num">${i+1}</span><span class="nm">${ph1(s.id)?`<img class="thumb" src="${ph1(s.id)}" alt="">`:''}<span><b>${esc(s.ja)}</b><br><span class="walk">${i?`徒歩 約${r.w}分 · `:''}滞在 ${s.m}分</span></span></span><span class="t">${r.at}分〜</span></li>`}).join('')}</ol>
+  <div class="acts"><a class="btn" href="${gmRoute(route.map(r=>r.id))}" target="_blank" rel="noopener">ルート全体をGoogleマップで開く</a></div>
+  <p class="note">地図や一覧の地点をタップすると台本が開きます。スポット情報から地点の追加・除外もできます。${route.length>10?' Googleマップに渡せるのは最初の10か所までです。':''}</p>`;
   tick()}
 function drawSpot(){const el=document.getElementById('spot'),s=byId[st.sel];
   if(!s){el.innerHTML=`<input type="search" id="q" placeholder="スポットを検索（例：毘沙門、tofu）"><div id="ql"></div><p class="empty">地図の地点をタップするか、検索してください。</p>`;list('');return}
   const inR=route.some(r=>r.id===s.id),i=route.findIndex(r=>r.id===s.id);
   el.innerHTML=`<input type="search" id="q" placeholder="スポットを検索"><div id="ql"></div>
-  <h2>${esc(s.ja)}</h2><p class="ja">${esc(s.en)} · 滞在目安 ${s.m}分${inR?` · ルート${i+1}番目`:''}</p>
+  <h2>${esc(s.ja)}</h2>
+  ${(PHOTOS[s.id]||[]).length?`<div class="photos">${PHOTOS[s.id].map((u,k)=>`<figure><img src="${u}" alt="${esc(s.ja)}の写真"><button data-delp="${k}">削除</button></figure>`).join('')}</div>`:''}
+  <p class="ja">${esc(s.en)} · 滞在目安 ${s.m}分${inR?` · ルート${i+1}番目`:''}</p>
   <div class="facts">${s.facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
   <h3>Core（必ず言う）</h3><p class="core">${esc(s.core)}</p>
   <h3>More（関心があれば）</h3><ul class="more">${s.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
   <h3>Hook（問いかけ）</h3><p class="hook">${esc(s.hook)}</p>
-  <h3>自分用メモ（トイレ位置・店の営業日など）</h3><textarea id="memo" placeholder="この端末にだけ保存されます">${esc(notes[s.id]||'')}</textarea>
-  <div class="acts"><button class="btn main" id="tog">${inR?'ルートから外す':'ルートに追加'}</button><button class="btn" id="copy">Coreをコピー</button>${i>=0&&i<route.length-1?'<button class="btn" id="nx">次の地点 →</button>':''}</div>`;
+  <h3>自分用メモ（トイレ位置・店の営業日など）</h3><textarea id="memo" placeholder="メモと写真はこの端末のブラウザにだけ保存されます">${esc(notes[s.id]||'')}</textarea>
+  <div class="acts"><button class="btn main" id="tog">${inR?'ルートから外す':'ルートに追加'}</button><button class="btn" id="copy">Coreをコピー</button><a class="btn" href="${gmSpot(s.id)}" target="_blank" rel="noopener">Googleマップで開く</a>${i>=0&&i<route.length-1?`<a class="btn" href="${gmDir(s.id,route[i+1].id)}" target="_blank" rel="noopener">次への道順</a>`:''}<label class="addph">写真を追加<input type="file" id="phin" accept="image/*" multiple></label>${i>=0&&i<route.length-1?'<button class="btn" id="nx">次の地点 →</button>':''}</div>`;
   list('')}
 function list(q){const el=document.getElementById('ql');if(!el)return;if(!q){el.innerHTML='';return}
   const r=S.filter(s=>(s.ja+s.en+s.facts.join('')).toLowerCase().includes(q.toLowerCase()));
@@ -260,6 +289,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,li[data-i
   if(b.dataset.tab)return tab(b.dataset.tab);
   if(b.dataset.k){const k=b.dataset.k;st.types=st.types.includes(k)?st.types.filter(x=>x!==k):[...st.types,k];if(!st.types.length)st.types=['first'];return render()}
   if(b.dataset.go)return open(b.dataset.go);
+  if(b.dataset.delp!==undefined){(PHOTOS[st.sel]||[]).splice(+b.dataset.delp,1);putPhotos(st.sel);drawSpot();drawPlan();return toast('写真を削除しました')}
   switch(b.id){case'rain':st.rain=!st.rain;return render();case'sun':st.sun=!st.sun;return render();case'reset':st.inc=[];st.exc=[];return render();
   case'go':st.t0=st.t0?null:Date.now();st.now=0;return drawPlan();
   case'next':if(st.now<route.length-1)st.now++;drawPlan();return open(route[st.now].id);
@@ -269,9 +299,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,li[data-i
     render();tab('spot');return toast(inR?'ルートから外しました':'ルートに追加しました（時間を超える場合があります）')}
   case'copy':navigator.clipboard.writeText(byId[st.sel].core).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));return}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.id)}});
-document.addEventListener('change',e=>{if(e.target.id==='start'){st.start=e.target.value;st.exc=st.exc.filter(x=>x!==st.start);st.now=0;render()}if(e.target.id==='time'){st.time=+e.target.value;render()}});
+document.addEventListener('change',async e=>{if(e.target.id==='phin'){const id=st.sel,fs=[...e.target.files];let ok=0;for(const f of fs){try{(PHOTOS[id]=PHOTOS[id]||[]).push(await shrink(f));ok++}catch(err){}}putPhotos(id);drawSpot();drawPlan();toast(ok?`写真を${ok}枚追加しました`:'写真を読み込めませんでした');return}if(e.target.id==='start'){st.start=e.target.value;st.exc=st.exc.filter(x=>x!==st.start);st.now=0;render()}if(e.target.id==='time'){st.time=+e.target.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='memo'){notes[st.sel]=e.target.value;SV('kgz-notes',notes)}if(e.target.id==='q')list(e.target.value)});
-render();tab('plan');
+render();tab('plan');loadPhotos().then(()=>{drawPlan();drawSpot()});
 }
 </script>
 </body>
