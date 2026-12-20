@@ -134,7 +134,21 @@ while u < U1:
         v += step
     u += step
 
+def inv(p):
+    u, v = p[0] / S, p[1] / S
+    x = UE[0] + u * E1[0] + v * E2[0]; y = UE[1] + u * E1[1] + v * E2[1]
+    return [round(35.7062 - y / PK, 6), round(139.73 + x / (PC * PK), 6)]
+ll = {k: [v[0], v[1]] for k, v in src['spots_ll'].items()}
+ll['canal'] = inv(spots['canal'])
+
+# 緯度経度 → (u, v) の一次式  u = a*lat + b*lng + c（ストリートビュー連動用）
+def lin(E):
+    return [-S * E[1] * PK, S * E[0] * PC * PK,
+            S * (E[0] * PC * PK * -139.73 + E[1] * PK * 35.7062 - (UE[0] * E[0] + UE[1] * E[1]))]
+
 data = {
+    'll': ll,
+    'geo': {'u': lin(E1), 'v': lin(E2)},
     'roads': roads, 'moat': moat, 'bank': bank, 'rail': rail, 'rail_ne': rail_ne,
     'spots': spots, 'blds': blds, 'view': {'K': K, 'OX': OX, 'OY': OY, 'W': VW, 'H': VH},
 }

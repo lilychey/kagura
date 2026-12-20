@@ -60,6 +60,12 @@ aside h2{font:700 clamp(26px,3vw,32px)/1.1 "Kaisei Decol",serif;margin:4px 0 2px
 aside h3{font-size:15px;margin:20px 0 6px}
 aside ul{margin:0;padding-left:1.2em}
 aside li{margin:5px 0}
+.tabs{display:flex;gap:6px;padding:10px 12px 0}
+.tabs button{min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sv{width:100%;aspect-ratio:4/3;background:var(--soft)}
+.svmsg{display:grid;place-items:center;text-align:center;padding:20px;font-size:14px;color:var(--mute)}
+#me{pointer-events:none}#me .cone{fill:color-mix(in srgb,#2b7bff 45%,transparent)}#me circle{fill:#2b7bff;stroke:#fff;stroke-width:3}
 .try{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:18px}
 .try b{display:block;font-size:13px;color:var(--shu)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -115,6 +121,7 @@ svg.near .pin .nm,.pin.on .nm,.pin:hover .nm{opacity:1}
 <script src="map-data.js"></script>
 <script src="spots.js"></script>
 <script src="photos.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const D=window.MAPDATA,SP=window.SPOTS,PH=window.PHOTOS||{};
@@ -131,7 +138,7 @@ const T={
  ja:{ttl:'神楽坂イラストマップ',lead:'印をタップすると、その場所へ飛んで物語が読めます',all:'すべて',
   cat:{history:'歴史',faith:'寺社',hanamachi:'花街',shops:'老舗と味',local:'暮らし'},
   more:'もっと知る',try:'やってみよう',maps:'Googleマップで開く',prev:'← 前へ',next:'次へ →',back:'全体に戻る',zall:'全体',
-  photo:'写真',nophoto:'写真はまだありません',
+  photo:'写真',sv:'ストリートビュー',svOpen:'ストリートビューで開く',svNote:'ストリートビューの中を歩くと、地図の青い印も一緒に動きます。地図の道をタップすると、そこへ移動します。',svFail:'ストリートビューを読み込めませんでした（config.js のキーと、Google Cloud の設定を確認してください）。',nophoto:'写真はまだありません',
   draft:'本文はガイド研修のメモをもとに、公開資料で確認・修正したものです（一部、裏付けが取れていない話を含みます）。地図は位置関係をわかりやすくしたイラストで、周りの建物は実在のものではありません。',
   introH:'神楽坂ってどんな街？',
   intro:['江戸城の外堀から、西へゆるやかに登る坂の街。江戸時代には将軍が通る道で、武家屋敷とお寺が並んでいました。','明治から昭和にかけては東京有数の花街（芸者さんのいる街）として栄えました。尾崎紅葉や泉鏡花が暮らし、近くの牛込で生まれた夏目漱石もよく訪れました。','いまも石畳の横丁に料亭が残り、芸者さんの文化が生きています。近くにフランスの文化施設があることから、フランス料理店が多いのも特徴です。'],
@@ -143,7 +150,7 @@ const T={
  en:{ttl:'Kagurazaka Illustrated Map',lead:'Tap a marker to fly there and read its story',all:'All',
   cat:{history:'History',faith:'Temples & shrines',hanamachi:'Geisha quarter',shops:'Old shops & food',local:'Local life'},
   more:'More to know',try:'Try this',maps:'Open in Google Maps',prev:'← Previous',next:'Next →',back:'Whole map',zall:'All',
-  photo:'Photo',nophoto:'No photo yet',
+  photo:'Photo',sv:'Street View',svOpen:'Open in Street View',svNote:'Walk around in Street View and the blue marker on the map moves with you. Tap a street on the map to jump there.',svFail:'Street View could not be loaded (check the key in config.js and your Google Cloud settings).',nophoto:'No photo yet',
   draft:'Texts are based on tour-guide training notes, checked against public sources (a few stories are not yet confirmed). The map is an illustration that simplifies positions; the surrounding buildings are not real ones.',
   introH:'What is Kagurazaka?',
   intro:['A neighbourhood on a gentle slope climbing west from the outer moat of Edo Castle. In the Edo period this was a road used by the shogun, lined with samurai estates and temples.','From the late 1800s it became one of Tokyo\'s leading hanamachi (geisha quarters). The writers Ozaki Koyo and Izumi Kyoka lived here, and Natsume Soseki, born nearby in Ushigome, was a frequent visitor.','Today its stone-paved alleys still hide ryotei restaurants, and geisha culture is alive. A French cultural institute nearby has also brought many French restaurants.'],
@@ -226,10 +233,12 @@ function drawPins(){pinG.innerHTML=SP.map((s,i)=>{const[x,y]=P(...at(s.id));retu
 
 // ---- カメラ
 const svg=document.getElementById('map'),stage=document.getElementById('stage');
+const me=document.createElementNS('http://www.w3.org/2000/svg','g');me.id='me';me.style.display='none';
+me.innerHTML='<g class="sc"><g class="rot"><path class="cone" d="M0 0L40 -17A44 44 0 0 1 40 17Z"/></g><circle r="6"/></g>';svg.appendChild(me);
 let vb={x:0,y:0,w:W0,h:H0};
 const aspect=()=>stage.clientWidth/Math.max(1,stage.clientHeight);
 function home(){const a=aspect();const[cx,cy]=P(40,-8);let w=W0*.8,h=w/a;if(h>H0*1.1){h=H0*1.1;w=h*a}return{x:cx-w/2,y:cy-h/2,w,h}}
-function apply(){svg.setAttribute('viewBox',`${f1(vb.x)} ${f1(vb.y)} ${f1(vb.w)} ${f1(vb.h)}`);const k=Math.min(1.6,Math.max(.55,vb.w/W0*1.1));for(const p of pinG.children)p.firstChild.setAttribute('transform',`scale(${f1(k*100)/100})`);svg.classList.toggle('near',vb.w<W0*.45);svg.style.setProperty('--z',f1(Math.min(1.3,Math.max(.4,vb.w/W0*1.1))*100)/100)}
+function apply(){svg.setAttribute('viewBox',`${f1(vb.x)} ${f1(vb.y)} ${f1(vb.w)} ${f1(vb.h)}`);const k=Math.min(1.6,Math.max(.55,vb.w/W0*1.1));for(const p of [...pinG.children,me])p.firstChild.setAttribute('transform',`scale(${f1(k*100)/100})`);svg.classList.toggle('near',vb.w<W0*.45);svg.style.setProperty('--z',f1(Math.min(1.3,Math.max(.4,vb.w/W0*1.1))*100)/100)}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let anim;
 function fly(t){cancelAnimationFrame(anim);t.h=t.w/aspect();
@@ -240,6 +249,34 @@ function fly(t){cancelAnimationFrame(anim);t.h=t.w/aspect();
   vb={x:cx-w/2,y:cy-h/2,w,h};apply();if(p<1)anim=requestAnimationFrame(step)};
  anim=requestAnimationFrame(step)}
 function focusOn(id){const[x,y]=P(...at(id));const w=Math.min(320,W0);const h=w/aspect();fly({x:x-w/2,y:y-h/2,w,h})}
+
+// ---- ストリートビュー連動（config.js にキーがあるときだけ）
+const KEY=String((window.KGZ_CONFIG||{}).googleMapsKey||'').trim();
+const G=D.geo,toUV=(la,ln)=>[G.u[0]*la+G.u[1]*ln+G.u[2],G.v[0]*la+G.v[1]*ln+G.v[2]];
+const det=G.u[0]*G.v[1]-G.u[1]*G.v[0];
+const toLL=(u,v)=>{const a=u-G.u[2],b=v-G.v[2];return[(a*G.v[1]-b*G.u[1])/det,(G.u[0]*b-G.v[0]*a)/det]};
+const scrAng=(la,ln,hd)=>{const r=hd*Math.PI/180,d=1e-4;const[x0,y0]=P(...toUV(la,ln)),[x1,y1]=P(...toUV(la+d*Math.cos(r),ln+d*Math.sin(r)/Math.cos(la*Math.PI/180)));return Math.atan2(y1-y0,x1-x0)*180/Math.PI};
+const bearing=(a,b)=>{const r=Math.PI/180,p1=a[0]*r,p2=b[0]*r,dl=(b[1]-a[1])*r;return(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/r+360)%360};
+let media='photo',svState='idle',svBox=null,pano=null,svc=null,svAt=null,svAim=null;
+function placeMe(follow){const p=pano&&pano.getPosition();if(!p||media!=='sv')return;const la=p.lat(),ln=p.lng();const[x,y]=P(...toUV(la,ln));
+ me.style.display='';me.setAttribute('transform',`translate(${f1(x)} ${f1(y)})`);me.querySelector('.rot').setAttribute('transform',`rotate(${f1(scrAng(la,ln,pano.getPov().heading))})`);
+ if(follow){const mx=vb.w*.22,my=vb.h*.22;if(x<vb.x+mx||x>vb.x+vb.w-mx||y<vb.y+my||y>vb.y+vb.h-my)fly({x:x-vb.w/2,y:y-vb.h/2,w:vb.w,h:vb.h})}}
+function svFail(){svState='fail';if(svBox){svBox.className='svmsg';svBox.textContent=T[lang].svFail}}
+function loadSV(){if(svState!=='idle')return;svState='loading';
+ window.gm_authFailure=svFail;
+ window.kgzSV=async()=>{try{const L=await google.maps.importLibrary('streetView');svBox.textContent='';
+  pano=new L.StreetViewPanorama(svBox,{addressControl:false,motionTracking:false,motionTrackingControl:false,zoomControl:false,fullscreenControl:true,showRoadLabels:true});
+  svc=new L.StreetViewService();
+  pano.addListener('position_changed',()=>{const p=pano.getPosition();if(svAim&&p){const a=[p.lat(),p.lng()];pano.setPov({heading:bearing(a,svAim),pitch:0});svAim=null}placeMe(true)});
+  pano.addListener('pov_changed',()=>placeMe(false));
+  svState='ready';syncSpot()}catch(e){svFail()}};
+ const sc=document.createElement('script');sc.async=true;sc.onerror=svFail;
+ sc.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&language=${lang}&callback=kgzSV`;document.head.appendChild(sc)}
+function goSV(la,ln,aim){svAim=aim||null;svc.getPanorama({location:{lat:la,lng:ln},radius:80,preference:'nearest',sources:['outdoor']}).then(r=>pano.setPano(r.data.location.pano)).catch(()=>pano.setPosition({lat:la,lng:ln}))}
+function syncSpot(){if(svState!=='ready'||media!=='sv'||cur<0)return;const s=SP[cur],ll=D.ll[s.id];if(ll&&svAt!==s.id){svAt=s.id;goSV(ll[0],ll[1],ll)}}
+function mountSV(){const slot=document.getElementById('svslot');if(!slot)return;
+ if(!svBox){svBox=document.createElement('div');svBox.id='sv';svBox.className='svmsg';svBox.textContent='…'}
+ slot.replaceWith(svBox);if(svState==='fail')svFail();else{loadSV();syncSpot()}placeMe(false)}
 
 // ---- パネル
 const panel=document.getElementById('panel'),cats=document.getElementById('cats');
@@ -252,8 +289,11 @@ function intro(){const t=T[lang],p=PH.intro;
 function show(i,move=true){
  cur=i;[...pinG.children].forEach((p,j)=>p.classList.toggle('on',j===i));
  if(i<0){intro();if(move)fly(home());if(location.hash)history.replaceState(null,'',location.pathname+location.search);panel.scrollTop=0;return}
- const s=SP[i],c=s[lang],t=T[lang],p=s.photo&&PH[s.photo];
- panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(c.name)}"></figure>${credit(p)}`:'')+`<div class="pad" style="--c:var(--c-${s.cat})"><div class="tag"><span class="num">${i+1}</span>${t.cat[s.cat]}</div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sub)}</p><p>${esc(c.text)}</p>${c.more.length?`<h3>${t.more}</h3><ul>${c.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<div class="try"><b>${t.try}</b>${esc(c.try)}</div><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.ja.name.replace(/（.*）/,'')+' 神楽坂')}" target="_blank" rel="noopener">${t.maps}</a></div><div class="row"><button id="prev" ${i===0?'disabled':''}>${t.prev}</button><button id="next" ${i===SP.length-1?'disabled':''}>${t.next}</button><button id="back">${t.back}</button></div><p class="note">${t.draft}</p></div>`;
+ const s=SP[i],c=s[lang],t=T[lang],p=s.photo&&PH[s.photo],ll=D.ll[s.id],sv=KEY&&ll&&media==='sv';
+ if(!sv)me.style.display='none';
+ const tabs=KEY&&ll?`<div class="tabs"><button data-m="photo" aria-pressed="${!sv}">${t.photo}</button><button data-m="sv" aria-pressed="${!!sv}">${t.sv}</button></div>`:'';
+ panel.innerHTML=tabs+(sv?`<div id="svslot"></div>`:p?`<figure><img src="${esc(p.file)}" alt="${esc(c.name)}"></figure>${credit(p)}`:'')+`<div class="pad" style="--c:var(--c-${s.cat})"><div class="tag"><span class="num">${i+1}</span>${t.cat[s.cat]}</div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sub)}</p><p>${esc(c.text)}</p>${c.more.length?`<h3>${t.more}</h3><ul>${c.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<div class="try"><b>${t.try}</b>${esc(c.try)}</div><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.ja.name.replace(/（.*）/,'')+' 神楽坂')}" target="_blank" rel="noopener">${t.maps}</a>${ll?`<a class="btn" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll[0]},${ll[1]}" target="_blank" rel="noopener">${t.svOpen}</a>`:''}</div>${sv?`<p class="note">${t.svNote}</p>`:''}<div class="row"><button id="prev" ${i===0?'disabled':''}>${t.prev}</button><button id="next" ${i===SP.length-1?'disabled':''}>${t.next}</button><button id="back">${t.back}</button></div><p class="note">${t.draft}</p></div>`;
+ if(sv)mountSV();
  panel.scrollTop=0;if(move)focusOn(s.id);
  if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
 }
@@ -264,11 +304,13 @@ function setLang(l){lang=l;try{localStorage.setItem('kgz-lang',l)}catch(e){}docu
  document.getElementById('labels').innerHTML=LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
 
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.i)show(+b.dataset.i);else if(b.id==='prev')show(cur-1);else if(b.id==='next')show(cur+1);else if(b.id==='back')show(-1)});
+ if(b.dataset.m){media=b.dataset.m;show(cur,false)}else if(b.dataset.i)show(+b.dataset.i);else if(b.id==='prev')show(cur-1);else if(b.id==='next')show(cur+1);else if(b.id==='back')show(-1)});
 cats.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.c)});
 document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 let moved=false;
 pinG.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p&&!moved)show(+p.dataset.i)});
+svg.addEventListener('click',e=>{if(moved||e.target.closest('.pin')||media!=='sv'||svState!=='ready'||cur<0)return;
+ const[x,y]=toSvg(e.clientX,e.clientY),a=(x-OX)/K,b=(y-OY)/(K*.577);goSV(...toLL((a+b)/2,(b-a)/2))});
 pinG.addEventListener('keydown',e=>{const p=e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+p.dataset.i)}});
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
  if(e.key==='ArrowRight'&&cur<SP.length-1)show(cur+1);else if(e.key==='ArrowLeft'&&cur>0)show(cur-1);else if(e.key==='Escape')show(-1)});
