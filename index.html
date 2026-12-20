@@ -97,6 +97,11 @@ dt{font-weight:700}dd{margin:0}
 .glow{fill:light-dark(transparent,#ff7a4a59)}
 .lbl{font:700 calc(12px*var(--z,1)) "Zen Kaku Gothic New",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--ground);stroke-width:calc(4px*var(--z,1));stroke-linejoin:round;pointer-events:none}
 .lbl.s{font-size:calc(10px*var(--z,1));font-weight:400;fill:var(--mute)}
+.nway polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:calc(4px*var(--z,1));pointer-events:none}
+.nway .halo{stroke:#fffc;stroke-width:calc(7px*var(--z,1))}
+.nway .alley{stroke:var(--shu)}
+.nway .slope{stroke:var(--c-slope);stroke-dasharray:calc(6px*var(--z,1)) calc(3px*var(--z,1))}
+.lbl.n,.lbl.w{font-size:calc(13px*var(--z,1))}.lbl.n{fill:color-mix(in srgb,var(--shu) 70%,var(--ink))}.lbl.w{fill:color-mix(in srgb,var(--c-slope) 80%,var(--ink))}
 .pin{cursor:pointer}
 .pin circle{fill:var(--c);stroke:#fff;stroke-width:2}
 .pin .n{font:700 11px "Zen Kaku Gothic New",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
@@ -196,6 +201,7 @@ for(const r of[D.rail,D.rail_ne]){out+=line(r,9,'light-dark(#b7b1a6,#3a3d44)');o
 for(const s of D.roads.major)out+=line(s,15,'var(--road)');
 for(const s of D.roads.minor)out+=line(s,5,'var(--alley)');
 for(const s of D.roads.alley||[])out+=line(s,4.5,'var(--alley)');
+for(const w of D.named||[])if(w.kind==='slope'){out+=line(w.pts,6.5,'color-mix(in srgb,var(--c-slope) 70%,var(--alley))');out+=line(w.pts,1.6,'#fff9','stroke-dasharray="2 3"')}
 for(const s of D.roads.kagura)out+=line(s,19,'color-mix(in srgb,var(--shu) 55%,var(--main))','class="kg"');
 for(const s of D.roads.kagura)out+=line(s,14,'var(--main)');
 // 水面のきらめき
@@ -247,6 +253,13 @@ roadLabel(D.roads.kagura[0],'神楽坂通り','Kagurazaka St.');
 roadLabel(M[12],'外堀通り','Sotobori St.');roadLabel(M[4],'大久保通り','Okubo St.');roadLabel(M[6],'大久保通り','Okubo St.');
 roadLabel(M[1],'早稲田通り','Waseda St.');roadLabel(D.moat.slice(0,Math.floor(D.moat.length/2)),'外濠','Outer moat');
 roadLabel(M[18],'目白通り','Mejiro St.','lbl s');
+// 小道・坂の名前（OpenStreetMap の形）
+// 建物に隠れないよう、小道の線をラベル層にも重ねる
+const NOV='<g class="nway">'+(D.named||[]).filter(w=>w.kind!=='street').map(w=>{const q=pts(w.pts.map(p=>P(p[0],p[1],1)));return`<polyline points="${q}" class="halo"/><polyline points="${q}" class="${w.kind}"/>`}).join('')+'</g>';
+const NMFIX={'本多横丁':['本多横丁（三年坂）','Honda Yokocho (Sannen-zaka)']};
+const NL=w=>w.pts.reduce((t,p,i)=>i?t+Math.hypot(p[0]-w.pts[i-1][0],p[1]-w.pts[i-1][1]):0,0),NB={};
+for(const w of D.named||[])if(!NB[w.ja]||NL(w)>NL(NB[w.ja]))NB[w.ja]=w;
+for(const w of Object.values(NB)){const[ja,en]=NMFIX[w.ja]||[w.ja,w.en];roadLabel(w.pts,ja,en,w.kind==='slope'?'lbl w':w.kind==='street'?'lbl s':'lbl n')}
 {const r=D.rail[2]||D.rail[0];const[x,y]=P(r[0]+4,r[1]+6);for(const[l,t]of[['ja','JR飯田橋駅'],['en','JR Iidabashi Sta.']])LB[l].push(`<text x="${f1(x)}" y="${f1(y)}" class="lbl" text-anchor="middle">${t}</text>`)}
 {const[u,v]=at('lakagu');const[x,y]=P(u-4,v-8);for(const[l,t]of[['ja','東西線 神楽坂駅'],['en','Kagurazaka Sta. (Tozai Line)']])LB[l].push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.5" fill="var(--ai)" stroke="#fff" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+15)}" class="lbl s" text-anchor="middle">${t}</text>`)}
 const AE=window.AERIAL;
@@ -350,7 +363,7 @@ function setFilter(c){filter=c;drawCats();[...pinG.children].forEach((p,j)=>p.cl
 function setLang(l){lang=l;try{localStorage.setItem('kgz-lang',l)}catch(e){}document.documentElement.lang=l;const t=T[l];
  document.getElementById('ttl').textContent=t.ttl;document.getElementById('lead').textContent=t.lead;document.getElementById('zall').textContent=t.zall;{const n=nextLook(look);document.getElementById('look').textContent=t[n==='illust'?'lookI':n==='aerial'?'lookA':'look3']}document.title=t.ttl;
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
- document.getElementById('labels').innerHTML=LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
+ document.getElementById('labels').innerHTML=NOV+LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
 
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='guide'){guideView();return}

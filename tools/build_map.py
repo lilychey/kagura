@@ -83,10 +83,17 @@ spots['canal'] = _along(_mid, 14)
 
 # 横丁（細い路地）：OSMの線にない路地を、スポットから大通りへ向けて描く（形は模式的）
 alleys = []
-for k in ['hyogo', 'kakurenbo', 'shindo', 'kenban', 'kaidan', 'atamiyu', 'katsuno', 'honda', 'jizo']:
+for k in ['hyogo', 'kakurenbo', 'shindo', 'kaidan', 'atamiyu', 'katsuno']:
     u0, v0 = spots[k]; sg = 1 if v0 > 0 else -1
     alleys.append([(round(u0, 2), sg * 2.0), (round(u0, 2), round(v0 * .5, 2)), (round(u0 + 2.5, 2), round(v0 * .55, 2)), (round(u0 + 2.5, 2), round(v0 + sg * 3, 2))])
 roads['alley'] = alleys
+# 名前のある小道・坂（OSM の実際の形）：tools/named_ways.json
+NW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'named_ways.json')))['ways']
+named = []
+for w in NW:
+    pts = [uv(plan(a, b)) for a, b in w['ll']]
+    named.append({'ja': w['ja'], 'en': w['en'], 'kind': w['kind'], 'pts': [[round(x, 2), round(y, 2)] for x, y in pts]})
+    (roads['minor'] if w['kind'] == 'street' else roads['alley']).append(pts)
 
 # 寺社など、建物を置かない場所（u, v, 半径）
 keep_out = [(spots[k], r) for k, r in [('bishamon', 7), ('akagi', 10), ('tsukudo', 9), ('daijingu', 9), ('yarai', 5), ('park', 6), ('atamiyu', 3.5), ('lakagu', 5)]]
@@ -169,6 +176,7 @@ for k, p in spots.items():
 data = {
     'll': ll,
     'sv': sv,
+    'named': named,
     'geo': {'u': lin(E1), 'v': lin(E2)},
     'roads': roads, 'moat': moat, 'bank': bank, 'rail': rail, 'rail_ne': rail_ne,
     'spots': spots, 'blds': blds, 'view': {'K': K, 'OX': OX, 'OY': OY, 'W': VW, 'H': VH},
