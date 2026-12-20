@@ -4,295 +4,279 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>神楽坂イラストマップ</title>
-<meta name="claude:search" content="神楽坂の街を斜め上から見下ろした立体イラストの地図。提灯の印をタップすると、その場所へズームして横丁や寺社のストーリーが読めるデジタルガイドブックの試作。毘沙門天、兵庫横丁、かくれんぼ横丁、赤城神社などを順に巡れる。アイソメトリックな観光マップ、まち歩きガイド。">
+<meta name="claude:search" content="神楽坂の街を斜め上から見下ろした立体イラストのデジタルガイドブック。色分けされた印をタップすると、その場所へズームして写真と物語が日本語と英語で読める。寺社、花街の横丁、老舗、暮らしの場所を坂の下から順に巡れる。アイソメトリックな観光マップ、まち歩きガイド。An illustrated isometric guide map of Kagurazaka, Tokyo, in Japanese and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf7,#14171f);--ink:light-dark(#1d1b19,#eeebe4);--mute:light-dark(#5e5a54,#a9a59d);
---ai:light-dark(#22304b,#0d1220);--shu:#d33a22;--shu2:light-dark(#b52e19,#ff6a4d);
---ground:light-dark(#dcd8cc,#1c212c);--road:light-dark(#f3f0e9,#2b313e);--main:light-dark(#ebe2d2,#3a3330);
---alley:light-dark(#b3aa9a,#4a4640);--grass:light-dark(#c9cfb0,#242b26);
+--ai:light-dark(#22304b,#0d1220);--shu:#d33a22;--line:light-dark(#e4e0d7,#2a2f3b);--soft:light-dark(#f3efe7,#1d212b);
+--ground:light-dark(#dcd8cc,#1c212c);--road:light-dark(#f3f0e9,#2e3442);--main:light-dark(#ecd9c6,#4a3a33);
+--alley:light-dark(#b9b0a0,#4d4943);--grass:light-dark(#c3cca6,#253027);
 --water1:light-dark(#86bccb,#1f4659);--water2:light-dark(#4f8ea6,#123044);
 --tree:light-dark(#6f9a5b,#2f4a33);--sakura:light-dark(#f1b7c5,#8a5866);
 --w1:light-dark(#f2eee6,#3b3e48);--w2:light-dark(#d9cdb8,#3d3a36);--w3:light-dark(#a58566,#3e3029);
 --w4:light-dark(#c9ccd0,#363b45);--w5:light-dark(#efe3cf,#423b33);
---roof:light-dark(#4b525c,#22262e);--roof2:light-dark(#6b5b4e,#2a2420);
---win:light-dark(transparent,#ffcf7a);--line:light-dark(#e4e0d7,#2a2f3b)}
+--roof:light-dark(#4b525c,#22262e);--roof2:light-dark(#6b5b4e,#2a2420);--win:light-dark(transparent,#ffcf7a);
+--c-history:light-dark(#2f4d8a,#7d9be0);--c-faith:#d33a22;--c-hanamachi:light-dark(#8a3f8f,#c98bd0);--c-shops:light-dark(#b9770e,#e0a33c);--c-local:light-dark(#1f7a6c,#4fbfa9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
-header{background:var(--ai);color:#f4f1ea;padding:12px max(16px,3vw);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{background:var(--ai);color:#f4f1ea;padding:10px max(16px,3vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 h1{font:700 clamp(24px,3.4vw,34px)/1.05 "Kaisei Decol",serif;margin:0}
-header p{margin:0;font-size:14px;color:#c9cbd3}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,3vw);background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+header p{margin:0;font-size:14px;color:#c9cbd3;flex:1}
+#lang{display:flex;border:1px solid #ffffff55;border-radius:999px;overflow:hidden;margin-left:auto}
+#lang button{border:0;border-radius:0;background:transparent;color:#f4f1ea;min-height:40px;padding:6px 14px}
+#lang button[aria-pressed=true]{background:#f4f1ea;color:var(--ai)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);scrollbar-width:none}
 nav button{flex:none}
 button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 button:hover{border-color:var(--shu)}
+button:disabled{opacity:.4;cursor:default}
 button:focus-visible,a:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
-button[aria-pressed=true]{background:var(--shu);border-color:var(--shu);color:#fff}
-button b{font-weight:700;margin-right:6px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
 #stage{position:relative;overflow:hidden;background:var(--ground);touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 svg{display:block;width:100%;height:100%;user-select:none}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 60%,color-mix(in srgb,var(--ground) 85%,var(--bg)) 100%)}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 62%,color-mix(in srgb,var(--ground) 80%,var(--bg)) 100%)}
 #zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:44px;padding:0;font-size:20px;border-radius:12px;box-shadow:0 2px 6px #0002}
 #zoom button.wide{width:auto;padding:0 12px;font-size:14px}
-aside{border-left:1px solid var(--line);overflow-y:auto;padding:22px 22px 28px;background:var(--bg)}
-.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--shu);color:#fff;font-weight:700;margin-right:10px;vertical-align:middle}
-aside h2{font:700 clamp(26px,3vw,32px)/1.1 "Kaisei Decol",serif;margin:6px 0 2px}
-.kana{color:var(--mute);font-size:14px;margin:0 0 4px}
-.cat{display:inline-block;font-size:13px;color:var(--shu2);border:1px solid currentColor;border-radius:4px;padding:1px 8px;margin:6px 0 12px}
-aside h3{font-size:15px;margin:18px 0 6px;color:var(--mute)}
+#osm{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--mute);pointer-events:none}
+aside{border-left:1px solid var(--line);overflow-y:auto;background:var(--bg)}
+.pad{padding:20px 22px 28px}
+figure{margin:0;background:var(--soft)}
+figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+figcaption{font-size:12px;color:var(--mute);padding:4px 22px}
+figcaption a{color:inherit}
+.tag{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--c);margin-bottom:4px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;font-weight:700;margin-right:8px;flex:none}
+aside h2{font:700 clamp(26px,3vw,32px)/1.1 "Kaisei Decol",serif;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+aside h3{font-size:15px;margin:20px 0 6px}
 aside ul{margin:0;padding-left:1.2em}
-aside li{margin:3px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+aside li{margin:5px 0}
+.try{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:18px}
+.try b{display:block;font-size:13px;color:var(--shu)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:15px}
 .note{font-size:13px;color:var(--mute);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
-.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-.list button{width:100%;text-align:left;border-radius:10px}
-svg .t{stroke:color-mix(in srgb,currentColor 0%,#0000)}
-.w1{--c:var(--w1)}.w2{--c:var(--w2)}.w3{--c:var(--w3)}.w4{--c:var(--w4)}.w5{--c:var(--w5)}
+.list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.list button{width:100%;text-align:left;border-radius:10px;display:flex;align-items:center;padding:6px 10px}
+.list small{color:var(--mute);margin-left:auto;padding-left:8px;font-size:13px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+dt{font-weight:700}dd{margin:0}
 .t{fill:var(--c)}.l{fill:color-mix(in srgb,var(--c) 84%,#000)}.r{fill:color-mix(in srgb,var(--c) 68%,#000)}
+.w1{--c:var(--w1)}.w2{--c:var(--w2)}.w3{--c:var(--w3)}.w4{--c:var(--w4)}.w5{--c:var(--w5)}.wr{--c:#c8462e}.wg{--c:light-dark(#9a9a92,#4a4c52)}
 .rf{fill:var(--roof)}.rf.b{fill:color-mix(in srgb,var(--roof) 75%,#000)}.rf2{fill:var(--roof2)}.rf2.b{fill:color-mix(in srgb,var(--roof2) 75%,#000)}
 .win{fill:var(--win)}
-.lbl{font:700 12px "Zen Kaku Gothic New",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--ground);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.lbl.s{font-size:10px;font-weight:400;fill:var(--mute)}
-.pin{cursor:pointer}
-.pin .bub{fill:var(--shu);stroke:#fff;stroke-width:2}
-.pin text{font:700 13px "Zen Kaku Gothic New",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
-.pin .nm{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--ground);stroke-width:4px;stroke-linejoin:round}
-.pin.on .bub{fill:var(--ink);stroke:var(--shu);stroke-width:3}
-.pin:focus-visible{outline:none}.pin:focus-visible .bub{stroke:var(--shu);stroke-width:4}
 .glow{fill:light-dark(transparent,#ff7a4a59)}
+.lbl{font:700 calc(12px*var(--z,1)) "Zen Kaku Gothic New",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--ground);stroke-width:calc(4px*var(--z,1));stroke-linejoin:round;pointer-events:none}
+.lbl.s{font-size:calc(10px*var(--z,1));font-weight:400;fill:var(--mute)}
+.pin{cursor:pointer}
+.pin circle{fill:var(--c);stroke:#fff;stroke-width:2}
+.pin .n{font:700 11px "Zen Kaku Gothic New",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.pin .nm{font:700 12px "Zen Kaku Gothic New",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--ground);stroke-width:4px;stroke-linejoin:round;pointer-events:none;opacity:0}
+svg.near .pin .nm,.pin.on .nm,.pin:hover .nm{opacity:1}
+.pin.on circle{stroke:var(--ink);stroke-width:3}
+.pin.dim{opacity:.18}
+.pin:focus-visible{outline:none}.pin:focus-visible circle{stroke:var(--shu);stroke-width:4}
 @media(max-width:760px){
- body{grid-template-rows:auto auto minmax(0,1fr)}
  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
- aside{border-left:0;border-top:1px solid var(--line);max-height:44vh;padding:16px}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:48vh}
  header p{display:none}
+ figure img{aspect-ratio:16/9}
 }
 </style>
 </head>
 <body>
 <header>
- <h1>神楽坂イラストマップ</h1>
- <p>提灯をタップすると、その場所へ飛んで物語が読めます</p>
+ <h1 id="ttl">神楽坂イラストマップ</h1>
+ <p id="lead">印をタップすると、その場所へ飛んで物語が読めます</p>
+ <div id="lang" role="group" aria-label="Language"><button data-l="ja" aria-pressed="true">日本語</button><button data-l="en" aria-pressed="false">EN</button></div>
 </header>
-<nav id="chips" aria-label="スポット一覧"></nav>
+<nav id="cats" aria-label="カテゴリー"></nav>
 <main>
  <div id="stage">
-  <svg id="map" viewBox="0 0 1020 680" role="img" aria-label="神楽坂を斜め上から見下ろしたイラスト地図">
-   <defs>
-    <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--water1)"/><stop offset="1" stop-color="var(--water2)"/></linearGradient>
-   </defs>
-   <g id="world"></g>
-   <g id="pins"></g>
+  <svg id="map" role="img" aria-label="神楽坂を斜め上から見下ろしたイラスト地図">
+   <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--water1)"/><stop offset="1" stop-color="var(--water2)"/></linearGradient></defs>
+   <g id="world"></g><g id="pins"></g>
   </svg>
   <div id="vig"></div>
-  <div id="zoom">
-   <button id="zin" aria-label="拡大">＋</button>
-   <button id="zout" aria-label="縮小">－</button>
-   <button id="zall" class="wide">全体</button>
-  </div>
+  <div id="osm">道路: © OpenStreetMap contributors</div>
+  <div id="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zall" class="wide">全体</button></div>
  </div>
  <aside id="panel" aria-live="polite"></aside>
 </main>
-
+<script src="map-data.js"></script>
+<script src="spots.js"></script>
+<script src="photos.js"></script>
 <script>
 {
-const NS='http://www.w3.org/2000/svg';
-const K=4,OX=330,OY=210;
+const D=window.MAPDATA,SP=window.SPOTS,PH=window.PHOTOS||{};
+const {K,OX,OY,W:W0,H:H0}=D.view;
 const P=(u,v,h=0)=>[OX+(u-v)*K,OY+(u+v)*K*0.577-h];
-const pts=a=>a.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
-const poly=(a,c,extra='')=>`<polygon points="${pts(a)}" class="${c}" ${extra}/>`;
+const f1=n=>Math.round(n*10)/10;
+const pts=a=>a.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+const poly=(a,c)=>`<polygon points="${pts(a)}" class="${c}"/>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
-// ---- スポット（説明は下書き：現地で確かめながら育てる前提）
-const spots=[
- {id:'mitsuke',name:'牛込見附跡',kana:'うしごめみつけあと',cat:'史跡',u:119,v:6,h:30,
-  story:'飯田橋駅の西口を出てすぐ、大きな石垣が残っています。江戸城の外堀に置かれた城門「牛込見附」の跡で、江戸から上州へ向かう道の出発点でした。神楽坂の物語は、この門をくぐるところから始まります。',
-  look:['石垣の石に刻まれた文字を探す','外堀ごしに神楽坂の坂を見上げる'],q:'牛込見附跡'},
- {id:'sotobori',name:'外濠と牛込橋',kana:'そとぼり と うしごめばし',cat:'水辺',u:109,v:-10,h:22,
-  story:'江戸城の外堀が今も水をたたえ、春には土手の桜が水面に映ります。牛込橋を渡ると神楽坂下。水辺のカフェやボートで、坂に登る前にひと息つけます。',
-  look:['春の桜と水面','橋の上から坂の入口を眺める'],q:'牛込橋 外濠'},
- {id:'honda',name:'本多横丁',kana:'ほんだよこちょう',cat:'横丁',u:61.5,v:-18,h:26,
-  story:'江戸時代、このあたりに旗本・本多家の屋敷があったことからこの名が残ります。いまは小さな料理店や酒場が肩を寄せ合う、夜に灯りがよく似合う路地です。',
-  look:['夕暮れに灯る店先の行灯','坂の大通りとの空気の違い'],q:'本多横丁 神楽坂'},
- {id:'bishamon',name:'善國寺（毘沙門天）',kana:'ぜんこくじ',cat:'寺',u:50,v:-9,h:44,
-  story:'神楽坂のシンボル、朱色の門の毘沙門天。江戸時代に麹町からこの地へ移ってきました。明治のころには縁日でにぎわい、「神楽坂の毘沙門さま」として親しまれてきました。',
-  look:['門前の石虎（狛犬ではなく虎）','寅の日の縁日'],q:'善國寺 神楽坂'},
- {id:'hyogo',name:'兵庫横丁',kana:'ひょうごよこちょう',cat:'横丁',u:47,v:-21.3,h:24,
-  story:'神楽坂で最も古いといわれる石畳の路地。黒塀と料亭が続き、かつて作家や脚本家がこもって原稿を書いた旅館もありました。足音が石に響く、静かな時間が流れています。',
-  look:['石畳の模様','黒塀と打ち水'],q:'兵庫横丁'},
- {id:'kakurenbo',name:'かくれんぼ横丁',kana:'かくれんぼよこちょう',cat:'横丁',u:57.7,v:8,h:24,
-  story:'細く折れ曲がる石畳の路地。前を歩く人がすぐに角を曲がって見えなくなる——そんなところから名がついたと言われます。迷うこと自体を楽しむ場所です。',
-  look:['角を曲がるたびに変わる景色','黒塀と格子戸'],q:'かくれんぼ横丁 神楽坂'},
- {id:'geisha',name:'芸者新道と見番横丁',kana:'げいしゃしんみち・けんばんよこちょう',cat:'花街',u:30,v:13.7,h:26,
-  story:'芸者さんたちが置屋とお座敷を行き来した道。見番（けんばん）は芸者衆のとりまとめをする所で、神楽坂はいまも花街の文化が生きている数少ない街の一つです。運が良ければ三味線の音が聞こえてくることも。',
-  look:['見番の建物','夕方の路地に響く稽古の音'],q:'見番横丁 神楽坂'},
- {id:'atamiyu',name:'熱海湯',kana:'あたみゆ',cat:'銭湯',u:37,v:19,h:34,
-  story:'芸者新道のすぐそば、階段の下に建つ昔ながらの宮造りの銭湯。花街の人たちも通ったという、街の暮らしが今も続いている場所です。脇の「熱海湯階段」も絵になる路地です。',
-  look:['宮造りの屋根','熱海湯階段'],q:'熱海湯 神楽坂'},
- {id:'akagi',name:'赤城神社',kana:'あかぎじんじゃ',cat:'神社',u:-21,v:-20,h:40,
-  story:'坂を登りきった先、神楽坂駅のそばにある牛込の総鎮守。鎌倉時代末に上州・赤城山のふもとから移ってきたと伝わります。近年、ガラスと木を使った現代的な社殿に建て替えられ、古さと新しさが同居しています。',
-  look:['木とガラスの社殿','境内の小さな稲荷社'],q:'赤城神社 新宿区'}
-];
+// ---- 文言
+const T={
+ ja:{ttl:'神楽坂イラストマップ',lead:'印をタップすると、その場所へ飛んで物語が読めます',all:'すべて',
+  cat:{history:'歴史',faith:'寺社',hanamachi:'花街',shops:'老舗と味',local:'暮らし'},
+  more:'もっと知る',try:'やってみよう',maps:'Googleマップで開く',prev:'← 前へ',next:'次へ →',back:'全体に戻る',zall:'全体',
+  photo:'写真',nophoto:'写真はまだありません',
+  draft:'本文はガイド研修のメモをもとにした下書きです。地図は位置関係をわかりやすくしたイラストで、周りの建物は実在のものではありません。',
+  introH:'神楽坂ってどんな街？',
+  intro:['江戸城の外堀から、西へゆるやかに登る坂の街。江戸時代には将軍が通る道で、武家屋敷とお寺が並んでいました。','明治から昭和にかけては東京有数の花街（芸者さんのいる街）として栄え、夏目漱石や尾崎紅葉、泉鏡花ら作家たちも暮らしました。','いまも石畳の横丁に料亭が残り、芸者さんの文化が生きています。近くにフランスの学校や文化施設があり、フランス料理店が多いのも特徴です。'],
+  name:'「神楽坂」の名は、神社の祭りで奏でる「神楽」の音が坂に聞こえてきたから、など諸説あります。',
+  glossH:'知っておくと楽しい言葉',
+  gloss:[['横丁','大通りから入る細い路地'],['花街','芸者さんがいて、料亭でお座敷が開かれる街'],['料亭','座敷で日本料理をいただく、格式ある料理店'],['見番','芸者さんの事務所・稽古場']],
+  courseH:'坂の下から歩くコース',art:'歌川広重「東都坂尽 牛込神楽坂之図」',
+  howto:'ドラッグで移動、ピンチやホイールで拡大できます。'},
+ en:{ttl:'Kagurazaka Illustrated Map',lead:'Tap a marker to fly there and read its story',all:'All',
+  cat:{history:'History',faith:'Temples & shrines',hanamachi:'Geisha quarter',shops:'Old shops & food',local:'Local life'},
+  more:'More to know',try:'Try this',maps:'Open in Google Maps',prev:'← Previous',next:'Next →',back:'Whole map',zall:'All',
+  photo:'Photo',nophoto:'No photo yet',
+  draft:'Texts are drafts based on tour-guide training notes. The map is an illustration that simplifies positions; the surrounding buildings are not real ones.',
+  introH:'What is Kagurazaka?',
+  intro:['A neighbourhood on a gentle slope climbing west from the outer moat of Edo Castle. In the Edo period this was a road used by the shogun, lined with samurai estates and temples.','From the late 1800s it became one of Tokyo\'s leading hanamachi (geisha quarters). Writers such as Natsume Soseki, Ozaki Koyo and Izumi Kyoka lived here.','Today its stone-paved alleys still hide ryotei restaurants, and geisha culture is alive. French schools and cultural centres nearby also brought many French restaurants.'],
+  name:'One theory says the name comes from kagura, sacred shrine music that could be heard on the slope. There are several stories.',
+  glossH:'Words worth knowing',
+  gloss:[['Yokocho','A narrow alley off the main street'],['Hanamachi','A geisha quarter, where geisha entertain at ryotei'],['Ryotei','A refined traditional restaurant with private tatami rooms'],['Kenban','The geisha office and rehearsal hall']],
+  courseH:'Walk it from the bottom of the slope',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
+  howto:'Drag to move; pinch or scroll to zoom.'}
+};
+let lang='ja';try{lang=localStorage.getItem('kgz-lang')||(navigator.language.startsWith('ja')?'ja':'en')}catch(e){}
 
-// ---- 道・水・特別な区画（u,v の矩形）
-const R=(u0,u1,v0,v1,k)=>({u0,u1,v0,v1,k});
-const areas=[
- R(-80,104,-2,2,'main'),
- R(-7,-3,-70,70,'road'), R(100,104,-70,70,'road'), R(117,121,-70,70,'road'),
- R(104,114,-70,70,'water'), R(114,117,-70,70,'grass'),
- R(100,117,-2,2,'bridge'),
- R(90,92,-70,-2,'road'),
- R(61,62.4,-30,-2,'alley'),
- R(41,42.4,-22,-2,'alley'),R(41,54,-22,-20.6,'alley'),
- R(57,58.4,2,14.4,'alley'),R(30,58.4,13,14.4,'alley'),R(29,30.4,2,26,'alley'),
- R(72,73.5,2,40,'alley'),R(40,41,14.4,24,'alley'),
- R(-20,-18.6,-14,-2,'alley')
-];
-const specials=[R(44,56,-16,-3),R(-32,-11,-28,-14),R(33,39.5,16,22.5),R(122,136,-16,12),R(117.5,121,3,10)];
-const hit=(a,u0,u1,v0,v1,m=.5)=>u0<a.u1+m&&u1>a.u0-m&&v0<a.v1+m&&v1>a.v0-m;
-
-// ---- 乱数（毎回同じ街並み）
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-
-let out='';
-// 地面の区画
-const fillOf={main:'var(--main)',road:'var(--road)',water:'url(#wg)',grass:'var(--grass)',bridge:'var(--road)',alley:'var(--alley)'};
-for(const k of['grass','road','water','main','alley','bridge'])for(const a of areas.filter(a=>a.k===k))
- out+=`<polygon points="${pts([P(a.u0,a.v0),P(a.u1,a.v0),P(a.u1,a.v1),P(a.u0,a.v1)])}" fill="${fillOf[k]}"/>`;
-// 橋の欄干
-out+=`<polyline points="${pts([P(104,-2,4),P(114,-2,4)])}" stroke="var(--roof)" stroke-width="2" fill="none"/><polyline points="${pts([P(104,2,4),P(114,2,4)])}" stroke="var(--roof)" stroke-width="2" fill="none"/>`;
+// ---- 地形を描く
+let out=`<rect x="-2000" y="-2000" width="6000" height="6000" fill="var(--ground)"/>`;
+const line=(a,w,c,extra='')=>`<polyline points="${pts(a.map(p=>P(p[0],p[1])))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+out+=`<polygon points="${pts(D.moat.map(p=>P(p[0],p[1])))}" fill="url(#wg)"/>`;
+out+=line(D.bank,6,'var(--grass)');
+for(const r of[D.rail,D.rail_ne]){out+=line(r,9,'light-dark(#b7b1a6,#3a3d44)');out+=line(r,1.4,'light-dark(#6d6a64,#777)','stroke-dasharray="1 3"')}
+for(const s of D.roads.major)out+=line(s,15,'var(--road)');
+for(const s of D.roads.minor)out+=line(s,5,'var(--alley)');
+for(const s of D.roads.alley||[])out+=line(s,4.5,'var(--alley)');
+for(const s of D.roads.kagura)out+=line(s,19,'color-mix(in srgb,var(--shu) 55%,var(--main))');
+for(const s of D.roads.kagura)out+=line(s,14,'var(--main)');
 // 水面のきらめき
-for(let i=0;i<26;i++){const u=105+rnd()*8,v=-60+rnd()*120;if(Math.abs(v)<4)continue;const[a,b]=P(u,v);out+=`<line x1="${a}" y1="${b}" x2="${a+8}" y2="${b+4.6}" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>`}
+for(let i=0;i<40;i++){const a=D.moat[Math.floor(rnd()*D.moat.length/2)],b=D.moat[D.moat.length-1-Math.floor(rnd()*D.moat.length/2)];const t=rnd();const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t;const[x,y]=P(u,v);out+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+6)}" y2="${f1(y+3.5)}" stroke="#fff" stroke-opacity=".4" stroke-width="1.3"/>`}
 
-// ---- 描画パーツ
-const items=[];// {d:奥行き, s:svg}
-function box(u0,u1,v0,v1,h,c,roof){
- let s=`<g class="${c}">`;
- s+=poly([P(u0,v1),P(u1,v1),P(u1,v1,h),P(u0,v1,h)],'l');
- s+=poly([P(u1,v0),P(u1,v1),P(u1,v1,h),P(u1,v0,h)],'r');
- if(h>14){const n=Math.floor((u1-u0)/2.2),fl=Math.floor(h/11);for(let f=0;f<fl;f++)for(let i=0;i<n;i++)if(rnd()<.55){const uu=u0+1+i*2.2,hh=6+f*11;s+=poly([P(uu,v1,hh),P(uu+1,v1,hh),P(uu+1,v1,hh+4),P(uu,v1,hh+4)],'win')}}
+const items=[];
+function box(u0,u1,v0,v1,h,c,roof,win=true){
+ let s=`<g class="${c}">`+poly([P(u0,v1),P(u1,v1),P(u1,v1,h),P(u0,v1,h)],'l')+poly([P(u1,v0),P(u1,v1),P(u1,v1,h),P(u1,v0,h)],'r');
+ if(win&&h>18){const fl=Math.floor(h/10);for(let f=0;f<fl;f++)for(let uu=u0+.8;uu<u1-1;uu+=2)if(rnd()<.45){const hh=5+f*10;s+=poly([P(uu,v1,hh),P(uu+.9,v1,hh),P(uu+.9,v1,hh+4),P(uu,v1,hh+4)],'win')}}
  if(roof){const vm=(v0+v1)/2,r=roof.r,rc=roof.c||'rf';
-  s+=poly([P(u0-.4,v0-.4,h),P(u1+.4,v0-.4,h),P(u1+.4,vm,h+r),P(u0-.4,vm,h+r)],rc+' b');
-  s+=poly([P(u0-.4,vm,h+r),P(u1+.4,vm,h+r),P(u1+.4,v1+.4,h),P(u0-.4,v1+.4,h)],rc);
-  s+=poly([P(u1,v0,h),P(u1,vm,h+r),P(u1,v1,h)],'r');
+  s+=poly([P(u0-.3,v0-.3,h),P(u1+.3,v0-.3,h),P(u1+.3,vm,h+r),P(u0-.3,vm,h+r)],rc+' b')+poly([P(u0-.3,vm,h+r),P(u1+.3,vm,h+r),P(u1+.3,v1+.3,h),P(u0-.3,v1+.3,h)],rc)+poly([P(u1,v0,h),P(u1,vm,h+r),P(u1,v1,h)],'r');
  }else s+=poly([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],'t');
- items.push({d:u0+v0+(u1-u0)+(v1-v0),s:s+'</g>'});
+ items.push({d:u1+v1,s:s+'</g>'});
 }
-function tree(u,v,r=7,c='var(--tree)'){const[x,y]=P(u,v);
- items.push({d:u+v+.5,s:`<ellipse cx="${x+3}" cy="${y}" rx="${r*.9}" ry="${r*.4}" fill="#000" opacity=".12"/><rect x="${x-1}" y="${y-8}" width="2" height="8" fill="var(--roof2)"/><circle cx="${x}" cy="${y-8-r*.6}" r="${r}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-8-r*.9}" r="${r*.45}" fill="#fff" opacity=".18"/>`})}
-function torii(u,v,s=1){const[x,y]=P(u,v);const w=14*s,h=18*s;
- items.push({d:u+v+.2,s:`<g fill="var(--shu)"><rect x="${x-w/2}" y="${y-h}" width="${2.4*s}" height="${h}"/><rect x="${x+w/2-2.4*s}" y="${y-h}" width="${2.4*s}" height="${h}"/><rect x="${x-w/2-3*s}" y="${y-h-3*s}" width="${w+6*s}" height="${2.6*s}" rx="1"/><rect x="${x-w/2}" y="${y-h+3*s}" width="${w}" height="${1.8*s}"/></g>`})}
+function tree(u,v,r=5,c='var(--tree)'){const[x,y]=P(u,v);
+ items.push({d:u+v,s:`<ellipse cx="${f1(x+2)}" cy="${f1(y)}" rx="${f1(r*.9)}" ry="${f1(r*.4)}" fill="#000" opacity=".12"/><rect x="${f1(x-.8)}" y="${f1(y-6)}" width="1.6" height="6" fill="var(--roof2)"/><circle cx="${f1(x)}" cy="${f1(y-6-r*.6)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(x-r*.3)}" cy="${f1(y-6-r*.9)}" r="${f1(r*.45)}" fill="#fff" opacity=".18"/>`})}
+function torii(u,v,s=1){const[x,y]=P(u,v);const w=12*s,h=15*s;
+ items.push({d:u+v+.1,s:`<g fill="var(--shu)"><rect x="${f1(x-w/2)}" y="${f1(y-h)}" width="${2*s}" height="${h}"/><rect x="${f1(x+w/2-2*s)}" y="${f1(y-h)}" width="${2*s}" height="${h}"/><rect x="${f1(x-w/2-2.5*s)}" y="${f1(y-h-2.5*s)}" width="${w+5*s}" height="${2.2*s}" rx="1"/><rect x="${f1(x-w/2)}" y="${f1(y-h+2.5*s)}" width="${w}" height="${1.5*s}"/></g>`})}
 
-// 街並み
-for(let u=-80;u<150;u+=5.5)for(let v=-70;v<60;v+=5.5){
- const[x,y]=P(u,v);if(x<-60||x>1100||y<-60||y>760)continue;
- const parts=rnd()<.5?[[u,u+5,v,v+5]]:rnd()<.5?[[u,u+2.4,v,v+5],[u+2.6,u+5,v,v+5]]:[[u,u+5,v,v+2.4],[u,u+5,v+2.6,v+5]];
- for(const[a,b,c,d]of parts){
-  if(areas.some(r=>hit(r,a,b,c,d,.3))||specials.some(r=>hit(r,a,b,c,d,.3)))continue;
-  const near=Math.abs((c+d)/2)<9&&a>-10&&b<100;
-  const far=Math.abs((c+d)/2)>22||a<-30;
-  if(!near&&rnd()<.08){tree((a+b)/2,(c+d)/2,5+rnd()*3);continue}
-  const h=near?10+rnd()*14:far&&rnd()<.4?26+rnd()*26:12+rnd()*16;
-  const pitched=near?rnd()<.6:rnd()<.3;
-  box(a+.3,b-.3,c+.3,d-.3,h,'w'+(1+Math.floor(rnd()*5)),pitched?{r:5+rnd()*3,c:rnd()<.5?'rf':'rf2'}:null);
- }
-}
-// 善國寺
-box(46,54,-14,-6,22,'w5',{r:14,c:'rf'});
-box(48.5,51.5,-5.2,-3.2,12,'w3',{r:6,c:'rf'});
-items.push({d:44+-3+.1,s:''});
-tree(45,-15,6);tree(55,-4.5,6);
-// 赤城神社
-box(-26,-17,-26,-19,20,'w3',{r:10,c:'rf2'});
-box(-15,-12,-26,-20,12,'w1',null);
-torii(-19.3,-15,1.1);
-for(const[a,b]of[[-31,-27],[-31,-20],[-31,-15],[-13,-15],[-28,-14.5],[-11.5,-24]])tree(a,b,7);
-// 熱海湯
-box(34,39,17,22,16,'w2',{r:9,c:'rf'});
-box(34.5,35.5,17.2,18.2,46,'w4',null);
-// 駅
-box(123,135,-14,10,16,'w4',null);
-// 石垣
-box(117.6,120.6,3,9.5,7,'w4',null);
+for(const b of D.blds){if(b[0]==='t'){tree(b[1],b[2],3.5+rnd()*2);continue}
+ const[u0,u1,v0,v1,h,c,rf]=b;box(u0,u1,v0,v1,h,'w'+c,rf?{r:3+rnd()*2.5,c:rf===1?'rf':'rf2'}:null)}
+
+const at=id=>D.spots[id];
+{const[u,v]=at('bishamon');box(u-3,u+3,v,v+5,17,'wr',{r:10,c:'rf'},false);box(u-1.2,u+1.2,v-2.6,v-1,9,'wr',{r:4,c:'rf'},false);tree(u-4.5,v+5,4.5);tree(u+4.5,v+1,4.5)}
+for(const id of['akagi','tsukudo','daijingu']){const[u,v]=at(id);const big=id==='akagi';box(u-3,u+3,v-3,v+2,big?14:12,big?'w3':'w5',{r:big?6:7,c:big?'rf2':'rf'},false);torii(u+4,v+5,1);for(const[a,b]of[[-6,-5],[-6,3],[5,-5],[-3,6],[6,1],[-5,-1]])tree(u+a,v+b,4.5)}
+{const[u,v]=at('atamiyu');box(u-2,u+2,v-2,v+2,12,'w2',{r:7,c:'rf'},false);box(u-1.6,u-.8,v-1.6,v-.8,34,'wg',null,false)}
+{const[u,v]=at('yarai');box(u-2.5,u+2.5,v-2.5,v+2.5,11,'w5',{r:6,c:'rf2'},false)}
+{const[u,v]=at('lakagu');box(u-3,u+3,v-2,v+2,10,'w3',null,false)}
+{const[u,v]=at('park');for(const[a,b]of[[-3,-3],[3,-2],[-2,3],[3,3]])tree(u+a,v+b,4)}
+{const[u,v]=at('iidabashi');box(u-9,u-6.5,v+2,v+6,6,'wg',null,false);box(u-9,u-6.5,v-7,v-3,6,'wg',null,false)}
+// 駅舎：線路沿い、坂下の橋の近く
+{const r=D.rail,i0=0;const a=r[i0],b=r[Math.min(3,r.length-1)];const u=(a[0]+b[0])/2,v=(a[1]+b[1])/2;box(u-6,u+6,v-3,v+3,9,'w4',null,false)}
 // 外濠の桜
-for(let v=-66;v<60;v+=4.2){if(Math.abs(v)<4)continue;tree(115.5,v,6.5,'var(--sakura)')}
-// 坂沿いの提灯（夜に灯る）
-for(let u=-2;u<98;u+=6){for(const v of[-2.6,2.6]){const[x,y]=P(u,v,7);items.push({d:u+v,s:`<circle cx="${x}" cy="${y}" r="5" class="glow"/><rect x="${x-1.1}" y="${y-1.8}" width="2.2" height="3.6" rx="1" fill="var(--shu)"/>`})}}
-
+for(let i=0;i<D.bank.length-1;i++){const a=D.bank[i],b=D.bank[i+1];const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<n;j++){const t=j/n;tree(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,4,'var(--sakura)')}}
+// 坂の提灯
+for(const s of D.roads.kagura.slice(0,-1))for(let i=0;i<s.length-1;i+=1){const a=s[i],b=s[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<L;t+=7){const u=a[0]+(b[0]-a[0])*t/L,v=a[1]+(b[1]-a[1])*t/L;for(const o of[-2.6,2.6]){const[x,y]=P(u-o*.45,v+o,6);items.push({d:u+v+o,s:`<circle cx="${f1(x)}" cy="${f1(y)}" r="4" class="glow"/><rect x="${f1(x-1)}" y="${f1(y-1.6)}" width="2" height="3.2" rx="1" fill="var(--shu)"/>`})}}}
 items.sort((a,b)=>a.d-b.d);
 out+=items.map(i=>i.s).join('');
 
-// 地名ラベル
-const lab=(u,v,t,rot,cls='lbl')=>{const[x,y]=P(u,v);out+=`<text x="${x}" y="${y}" class="${cls}" text-anchor="middle" transform="rotate(${rot} ${x} ${y})">${t}</text>`};
-lab(20,0.4,'神楽坂通り（坂の上へ）',30);lab(80,0.4,'神楽坂通り',30);
-lab(-5,40,'大久保通り',-30);lab(-5,-40,'大久保通り',-30);
-lab(109,30,'外濠',-30);lab(119,-40,'外堀通り',-30);lab(101,-40,'外堀通り',-30,'lbl s');
-lab(-45,0.4,'早稲田通り',30,'lbl s');lab(91,-50,'軽子坂',-30,'lbl s');lab(73,30,'神楽坂仲通り',-30,'lbl s');
-lab(129,-2,'JR飯田橋駅',0);lab(-6,3,'神楽坂上',0,'lbl s');
-{const[x,y]=P(-34,3);out+=`<text x="${x}" y="${y+14}" class="lbl s" text-anchor="middle">東西線 神楽坂駅</text><circle cx="${x}" cy="${y}" r="5" fill="var(--ai)" stroke="#fff" stroke-width="2"/>`}
-{const[x,y]=P(-5,26);out+=`<text x="${x}" y="${y+16}" class="lbl s" text-anchor="middle">大江戸線 牛込神楽坂駅</text><circle cx="${x}" cy="${y}" r="5" fill="var(--ai)" stroke="#fff" stroke-width="2"/>`}
-document.getElementById('world').innerHTML=out;
+// 地名ラベル（道に沿って傾ける）
+const LB={ja:[],en:[]};
+function roadLabel(seg,ja,en,cls='lbl'){
+ let best=0,bi=0;for(let i=0;i<seg.length-1;i++){const L=Math.hypot(seg[i+1][0]-seg[i][0],seg[i+1][1]-seg[i][1]);if(L>best){best=L;bi=i}}
+ const a=P(...seg[bi]),b=P(...seg[bi+1]);let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+ const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+ for(const[l,t]of[['ja',ja],['en',en]])LB[l].push(`<text x="${f1(x)}" y="${f1(y+4)}" class="${cls}" text-anchor="middle" transform="rotate(${f1(ang)} ${f1(x)} ${f1(y)})">${t}</text>`)}
+const M=D.roads.major;
+roadLabel(D.roads.kagura[0],'神楽坂通り','Kagurazaka St.');
+roadLabel(M[12],'外堀通り','Sotobori St.');roadLabel(M[4],'大久保通り','Okubo St.');roadLabel(M[6],'大久保通り','Okubo St.');
+roadLabel(M[1],'早稲田通り','Waseda St.');roadLabel(D.moat.slice(0,Math.floor(D.moat.length/2)),'外濠','Outer moat');
+roadLabel(M[18],'目白通り','Mejiro St.','lbl s');
+{const r=D.rail[2]||D.rail[0];const[x,y]=P(r[0]+4,r[1]+6);for(const[l,t]of[['ja','JR飯田橋駅'],['en','JR Iidabashi Sta.']])LB[l].push(`<text x="${f1(x)}" y="${f1(y)}" class="lbl" text-anchor="middle">${t}</text>`)}
+{const[u,v]=at('lakagu');const[x,y]=P(u-4,v-8);for(const[l,t]of[['ja','東西線 神楽坂駅'],['en','Kagurazaka Sta. (Tozai Line)']])LB[l].push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.5" fill="var(--ai)" stroke="#fff" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+15)}" class="lbl s" text-anchor="middle">${t}</text>`)}
+document.getElementById('world').innerHTML=out+'<g id="labels"></g>';
 
 // ---- ピン
+const order=SP.map(s=>s.id);
 const pinG=document.getElementById('pins');
-pinG.innerHTML=spots.map((s,i)=>{const[x,y]=P(s.u,s.v);return `<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.name)}" transform="translate(${x} ${y})"><g class="sc"><line x1="0" y1="0" x2="0" y2="${-s.h+12}" stroke="var(--shu)" stroke-width="2"/><ellipse cx="0" cy="0" rx="5" ry="2.4" fill="#000" opacity=".25"/><rect class="bub" x="-13" y="${-s.h-12}" width="26" height="30" rx="11"/><text y="${-s.h+8}">${i+1}</text><text class="nm" y="${-s.h-18}">${esc(s.name.replace(/（.*）/,''))}</text></g></g>`}).join('');
-const pinEls=[...pinG.querySelectorAll('.pin')];
+function drawPins(){pinG.innerHTML=SP.map((s,i)=>{const[x,y]=P(...at(s.id));return `<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s[lang].name)}" style="--c:var(--c-${s.cat})" transform="translate(${f1(x)} ${f1(y)})"><g class="sc"><circle r="9" cy="-4"/><text class="n" y="0">${i+1}</text><text class="nm" y="-17">${esc(s[lang].name)}</text></g></g>`}).join('')}
 
 // ---- カメラ
 const svg=document.getElementById('map'),stage=document.getElementById('stage');
-const W0=1020,H0=680;let vb={x:0,y:0,w:W0,h:H0};
+let vb={x:0,y:0,w:W0,h:H0};
 const aspect=()=>stage.clientWidth/Math.max(1,stage.clientHeight);
-function home(){const a=aspect();let w=W0,h=H0;if(w/h<a)w=h*a;else h=w/a;return{x:W0/2-w/2,y:H0/2-h/2,w,h}}
-function apply(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const k=Math.min(1.4,Math.max(.62,vb.w/W0*1.05));for(const p of pinEls)p.firstChild.setAttribute('transform',`scale(${k})`)}
+function home(){const a=aspect();const[cx,cy]=P(40,-8);let w=W0*.8,h=w/a;if(h>H0*1.1){h=H0*1.1;w=h*a}return{x:cx-w/2,y:cy-h/2,w,h}}
+function apply(){svg.setAttribute('viewBox',`${f1(vb.x)} ${f1(vb.y)} ${f1(vb.w)} ${f1(vb.h)}`);const k=Math.min(1.6,Math.max(.55,vb.w/W0*1.1));for(const p of pinG.children)p.firstChild.setAttribute('transform',`scale(${f1(k*100)/100})`);svg.classList.toggle('near',vb.w<W0*.45);svg.style.setProperty('--z',f1(Math.min(1.3,Math.max(.4,vb.w/W0*1.1))*100)/100)}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let anim;
-function fly(t){cancelAnimationFrame(anim);const a=aspect();if(t.w/t.h!==a)t.h=t.w/a;
+function fly(t){cancelAnimationFrame(anim);t.h=t.w/aspect();
  if(reduce.matches){vb=t;apply();return}
- const s={...vb},t0=performance.now(),D=900;
- const step=n=>{let p=Math.min(1,(n-t0)/D);p=p<.5?4*p*p*p:1-(-2*p+2)**3/2;
-  const lift=Math.sin(Math.PI*p)*.35;const w=(s.w+(t.w-s.w)*p)*(1+lift*(s.w>t.w?0:0));
-  const cx=s.x+s.w/2+((t.x+t.w/2)-(s.x+s.w/2))*p,cy=s.y+s.h/2+((t.y+t.h/2)-(s.y+s.h/2))*p,h=s.h+(t.h-s.h)*p;
+ const s={...vb},t0=performance.now(),Dur=850;
+ const step=n=>{let p=Math.min(1,(n-t0)/Dur);p=p<.5?4*p*p*p:1-(-2*p+2)**3/2;
+  const w=s.w+(t.w-s.w)*p,h=s.h+(t.h-s.h)*p,cx=s.x+s.w/2+((t.x+t.w/2)-(s.x+s.w/2))*p,cy=s.y+s.h/2+((t.y+t.h/2)-(s.y+s.h/2))*p;
   vb={x:cx-w/2,y:cy-h/2,w,h};apply();if(p<1)anim=requestAnimationFrame(step)};
  anim=requestAnimationFrame(step)}
-function focusOn(s){const[x,y]=P(s.u,s.v);const w=Math.min(380,W0),a=aspect();const h=w/a;fly({x:x-w/2,y:y-h/2-s.h*.4,w,h})}
+function focusOn(id){const[x,y]=P(...at(id));const w=Math.min(320,W0);const h=w/aspect();fly({x:x-w/2,y:y-h/2,w,h})}
 
 // ---- パネル
-const panel=document.getElementById('panel'),chips=document.getElementById('chips');
-chips.innerHTML=spots.map((s,i)=>`<button data-i="${i}" aria-pressed="false"><b>${i+1}</b>${esc(s.name.replace(/（.*）/,''))}</button>`).join('');
-let cur=-1;
-function intro(){panel.innerHTML=`<h2>坂と路地の街を歩く</h2><p class="kana">飯田橋の外濠から坂を登り、横丁を抜けて赤城神社まで。</p><p>地図の提灯か、下の一覧から場所を選んでください。ドラッグで移動、ホイールやピンチで拡大できます。</p><ul class="list">${spots.map((s,i)=>`<li><button data-i="${i}"><span class="num">${i+1}</span>${esc(s.name)}</button></li>`).join('')}</ul><p class="note">これは試作版です。説明文は下書きなので、実際に歩いて写真や聞いた話に置き換えていく前提です。地図は位置関係を簡略化したイラストです。</p>`}
+const panel=document.getElementById('panel'),cats=document.getElementById('cats');
+let cur=-1,filter='all';
+const CATS=['history','faith','hanamachi','shops','local'];
+function drawCats(){const t=T[lang];cats.innerHTML=`<button data-c="all" aria-pressed="${filter==='all'}">${t.all}</button>`+CATS.map(c=>`<button data-c="${c}" aria-pressed="${filter===c}"><span class="dot" style="background:var(--c-${c})"></span>${t.cat[c]}</button>`).join('')}
+function credit(p){return p?`<figcaption>${T[lang].photo}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}</a> / ${esc(p.lic)}${p.mod?' ('+esc(p.mod)+')':''}</figcaption>`:''}
+function intro(){const t=T[lang],p=PH.intro;
+ panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(t.art)}"></figure>${credit(p)}`:'')+`<div class="pad"><h2>${t.introH}</h2>${t.intro.map(x=>`<p>${x}</p>`).join('')}<p class="sub">${t.name}</p><h3>${t.glossH}</h3><dl>${t.gloss.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><h3>${t.courseH}</h3><p class="sub">${t.howto}</p><ul class="list">${SP.map((s,i)=>filter!=='all'&&s.cat!==filter?'':`<li><button data-i="${i}" style="--c:var(--c-${s.cat})"><span class="num">${i+1}</span>${esc(s[lang].name)}<small>${t.cat[s.cat]}</small></button></li>`).join('')}</ul><p class="note">${t.draft}</p></div>`}
 function show(i,move=true){
- cur=i;pinEls.forEach((p,j)=>p.classList.toggle('on',j===i));
- chips.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- if(i<0){intro();fly(home());if(location.hash)history.replaceState(null,'',location.pathname+location.search);return}
- const s=spots[i];
- panel.innerHTML=`<div><span class="num">${i+1}</span><span class="cat">${esc(s.cat)}</span></div><h2>${esc(s.name)}</h2><p class="kana">${esc(s.kana)}</p><p>${esc(s.story)}</p><h3>ここを見てほしい</h3><ul>${s.look.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Googleマップで開く</a></div><div class="row"><button id="prev" ${i===0?'disabled':''}>← 前の場所</button><button id="next" ${i===spots.length-1?'disabled':''}>次の場所 →</button><button id="back">全体に戻る</button></div><p class="note">説明文は下書きです。現地で確かめて、写真と自分の言葉に育ててください。</p>`;
- panel.scrollTop=0;
- chips.querySelectorAll('button')[i].scrollIntoView({block:'nearest',inline:'center',behavior:reduce.matches?'auto':'smooth'});
- if(move)focusOn(s);
+ cur=i;[...pinG.children].forEach((p,j)=>p.classList.toggle('on',j===i));
+ if(i<0){intro();if(move)fly(home());if(location.hash)history.replaceState(null,'',location.pathname+location.search);panel.scrollTop=0;return}
+ const s=SP[i],c=s[lang],t=T[lang],p=s.photo&&PH[s.photo];
+ panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(c.name)}"></figure>${credit(p)}`:'')+`<div class="pad" style="--c:var(--c-${s.cat})"><div class="tag"><span class="num">${i+1}</span>${t.cat[s.cat]}</div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sub)}</p><p>${esc(c.text)}</p>${c.more.length?`<h3>${t.more}</h3><ul>${c.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<div class="try"><b>${t.try}</b>${esc(c.try)}</div><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.ja.name.replace(/（.*）/,'')+' 神楽坂')}" target="_blank" rel="noopener">${t.maps}</a></div><div class="row"><button id="prev" ${i===0?'disabled':''}>${t.prev}</button><button id="next" ${i===SP.length-1?'disabled':''}>${t.next}</button><button id="back">${t.back}</button></div><p class="note">${t.draft}</p></div>`;
+ panel.scrollTop=0;if(move)focusOn(s.id);
  if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
 }
+function setFilter(c){filter=c;drawCats();[...pinG.children].forEach((p,j)=>p.classList.toggle('dim',c!=='all'&&SP[j].cat!==c));if(cur<0)intro()}
+function setLang(l){lang=l;try{localStorage.setItem('kgz-lang',l)}catch(e){}document.documentElement.lang=l;const t=T[l];
+ document.getElementById('ttl').textContent=t.ttl;document.getElementById('lead').textContent=t.lead;document.getElementById('zall').textContent=t.zall;document.title=t.ttl;
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ document.getElementById('labels').innerHTML=LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
+
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.i)show(+b.dataset.i);else if(b.id==='prev')show(cur-1);else if(b.id==='next')show(cur+1);else if(b.id==='back')show(-1)});
-chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+cats.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.c)});
+document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 let moved=false;
 pinG.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p&&!moved)show(+p.dataset.i)});
 pinG.addEventListener('keydown',e=>{const p=e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+p.dataset.i)}});
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
- if(e.key==='ArrowRight'&&cur<spots.length-1)show(cur+1);else if(e.key==='ArrowLeft'&&cur>0)show(cur-1);else if(e.key==='Escape')show(-1)});
+ if(e.key==='ArrowRight'&&cur<SP.length-1)show(cur+1);else if(e.key==='ArrowLeft'&&cur>0)show(cur-1);else if(e.key==='Escape')show(-1)});
 
 // ---- ドラッグ・ズーム
 const ptrs=new Map();let last=null,pinch=null;
 const toSvg=(cx,cy)=>{const r=stage.getBoundingClientRect();return[vb.x+(cx-r.left)/r.width*vb.w,vb.y+(cy-r.top)/r.height*vb.h]};
-function zoomAt(f,cx,cy){const[x,y]=toSvg(cx,cy);const w=Math.min(1600,Math.max(160,vb.w*f));const k=w/vb.w;vb={x:x-(x-vb.x)*k,y:y-(y-vb.y)*k,w,h:vb.h*k};apply()}
+function zoomAt(f,cx,cy){const[x,y]=toSvg(cx,cy);const w=Math.min(W0*1.6,Math.max(140,vb.w*f));const k=w/vb.w;vb={x:x-(x-vb.x)*k,y:y-(y-vb.y)*k,w,h:vb.h*k};apply()}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('#zoom'))return;cancelAnimationFrame(anim);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;last=[e.clientX,e.clientY];if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoomAt(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);moved=true}pinch=d;return}
@@ -303,12 +287,12 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 const zc=f=>{const r=stage.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)};
 document.getElementById('zin').onclick=()=>zc(.7);document.getElementById('zout').onclick=()=>zc(1.4);document.getElementById('zall').onclick=()=>show(-1);
+const ro=new ResizeObserver(()=>{if(cur<0)vb=home();else vb.h=vb.w/aspect();apply()});ro.observe(stage);
 
-const ro=new ResizeObserver(()=>{const a=aspect();vb.h=vb.w/a;if(cur<0)vb=home();apply()});ro.observe(stage);
-
-const start=()=>{const i=spots.findIndex(s=>'#'+s.id===location.hash);if(i>=0)show(i);else{intro();vb=home();apply()}};
-addEventListener('hashchange',()=>{const i=spots.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)show(i)});
-start();
+addEventListener('claude:export',e=>e.detail.setRows('#panel',SP.map((s,i)=>({'#':i+1,[T[lang].cat.history&&'name']:s[lang].name,category:T[lang].cat[s.cat],text:s[lang].text,more:s[lang].more.join(' / ')}))));
+const fromHash=()=>SP.findIndex(s=>'#'+s.id===location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==cur)show(i)});
+const h0=fromHash();vb=home();setLang(lang);if(h0>=0)show(h0)
 }
 </script>
 </body>
