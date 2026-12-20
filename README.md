@@ -11,6 +11,7 @@
 | `index.html` | 画面と地図の描き方 |
 | `spots.js` | **スポットの文章**（日本語・英語）。文章を直すときはここだけ編集 |
 | `config.js` | Google のキー（ストリートビュー連動用、空でも動きます） |
+| `guide.js` | ガイド研修の台本・カンペ（英語台本、1枚カンペ、タイプ別・時間別コース、よくある質問、決まり文句、発音メモ）と、スポットごとの Core / More / Hook |
 | `photos.js` | 写真のファイル名とクレジット |
 | `aerial.js`, `aerial/` | 航空写真（国土地理院）と、地図に重ねるための位置合わせ（`python3 tools/build_aerial.py` で作り直せます） |
 | `photos/` | 写真（Wikimedia Commons の自由に使える写真を縮小したもの） |

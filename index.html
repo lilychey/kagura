@@ -72,6 +72,14 @@ aside li{margin:5px 0}
 #sv{width:100%;aspect-ratio:4/3;background:var(--soft)}
 .svmsg{display:grid;place-items:center;text-align:center;padding:20px;font-size:14px;color:var(--mute)}
 #me{pointer-events:none}#me .cone{fill:color-mix(in srgb,#2b7bff 45%,transparent)}#me circle{fill:#2b7bff;stroke:#fff;stroke-width:3}
+.gd{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.gd>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px}
+.gd[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.gd .lb{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c,var(--ai));border-radius:6px;padding:0 7px;margin-right:6px}
+.gd p,.gd li{font-size:14.5px}.gd .kw{color:var(--mute);font-size:13px}
+.gv h3{margin-top:0}.gv details{border-top:1px solid var(--line)}.gv details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.gv h4{font-size:14px;margin:14px 0 4px;color:var(--shu)}.gv p,.gv li,.gv td,.gv th{font-size:14px}.gv blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--line);color:var(--mute)}
+.tw{overflow-x:auto}.gv table{border-collapse:collapse;width:100%;margin:6px 0}.gv th,.gv td{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}.gv th{background:var(--soft)}
 .try{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:18px}
 .try b{display:block;font-size:13px;color:var(--shu)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -129,6 +137,7 @@ svg.near .pin .nm,.pin.on .nm,.pin:hover .nm{opacity:1}
 <script src="photos.js"></script>
 <script src="config.js"></script>
 <script src="aerial.js"></script>
+<script src="guide.js"></script>
 <script>
 {
 const D=window.MAPDATA,SP=window.SPOTS,PH=window.PHOTOS||{};
@@ -152,7 +161,7 @@ const T={
   name:'「神楽坂」の名は、神社の祭りで奏でる「神楽」の音が坂に聞こえてきたから、など諸説あります。',
   glossH:'知っておくと楽しい言葉',
   gloss:[['横丁','大通りから入る細い路地'],['花街','芸者さんがいて、料亭でお座敷が開かれる街'],['料亭','座敷で日本料理をいただく、格式ある料理店'],['見番','芸者さんの事務所・稽古場']],
-  courseH:'坂の下から歩くコース',art:'歌川広重「東都坂尽 牛込神楽坂之図」',
+  courseH:'坂の下から歩くコース',gBtn:'ガイド台本・カンペを開く（研修資料）',gH:'ガイド台本・カンペ',gSpot:'ガイド台本（英語）',gKw:'カンペ',gMin:'目安',gPh:'ガイドの決まり文句',gNote:'研修の台本をそのまま収めています。数字の一部は、地図の本文で公開資料に合わせて直したものと違うことがあります（例：毘沙門天の移転年、芸者さんの人数）。違いは CHECKLIST.md を見てください。',art:'歌川広重「東都坂尽 牛込神楽坂之図」',
   howto:'ドラッグで移動、ピンチやホイールで拡大できます。'},
  en:{ttl:'Kagurazaka Illustrated Map',lead:'Tap a marker to fly there and read its story',all:'All',
   cat:{history:'History',faith:'Temples & shrines',hanamachi:'Geisha quarter',shops:'Old shops & food',local:'Local life',slope:'Slopes & alleys'},
@@ -164,7 +173,7 @@ const T={
   name:'One theory says the name comes from kagura, sacred shrine music that could be heard on the slope. There are several stories.',
   glossH:'Words worth knowing',
   gloss:[['Yokocho','A narrow alley off the main street'],['Hanamachi','A geisha quarter, where geisha entertain at ryotei'],['Ryotei','A refined traditional restaurant with private tatami rooms'],['Kenban','The geisha office and rehearsal hall']],
-  courseH:'Walk it from the bottom of the slope',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
+  courseH:'Walk it from the bottom of the slope',gBtn:'Open the guide script & cue cards (training notes)',gH:'Guide script & cue cards',gSpot:'Guide script (English)',gKw:'Cue words',gMin:'Time',gPh:'Guide phrases',gNote:'These are the guide-training notes as written (mostly in Japanese). A few figures differ from the fact-checked spot texts (e.g. the year Bishamonten moved, the number of geisha); see CHECKLIST.md.',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
   howto:'Drag to move; pinch or scroll to zoom.'}
 };
 let look='illust';try{look=localStorage.getItem('kgz-look')||'illust'}catch(e){}
@@ -315,26 +324,32 @@ let cur=-1,filter='all';
 const CATS=['history','faith','hanamachi','shops','local','slope'];
 function drawCats(){const t=T[lang];cats.innerHTML=`<button data-c="all" aria-pressed="${filter==='all'}">${t.all}</button>`+CATS.map(c=>`<button data-c="${c}" aria-pressed="${filter===c}"><span class="dot" style="background:var(--c-${c})"></span>${t.cat[c]}</button>`).join('')}
 function credit(p){return p?`<figcaption>${T[lang].photo}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}</a> / ${esc(p.lic)}${p.mod?' ('+esc(p.mod)+')':''}</figcaption>`:''}
+function gBlock(id){const g=window.GUIDE&&GUIDE.spots[id];if(!g)return'';const t=T[lang];
+ return `<details class="gd"><summary>🎤 ${t.gSpot}</summary><p><span class="lb">Core</span>${esc(g.core)}</p>${g.more.length?`<p><span class="lb">More</span></p><ul>${g.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<p><span class="lb">Hook</span>${esc(g.hook)}</p><p class="kw">${t.gKw}: ${g.facts.map(esc).join(' / ')}${g.m?` ・ ${t.gMin} ${g.m}${lang==='ja'?'分':' min'}`:''}</p></details>`}
+function guideView(){const t=T[lang],G=window.GUIDE;cur=-2;[...pinG.children].forEach(p=>p.classList.remove('on'));
+ panel.innerHTML=`<div class="pad gv"><h2>${t.gH}</h2><p class="sub">${esc(G.src)}</p><p class="note" style="margin-top:0;border:0;padding:0">${t.gNote}</p>${G.sections.map((x,i)=>`<details ${i===1?'open':''}><summary>${esc(x.t)}</summary>${x.h}</details>`).join('')}<div class="row"><button id="back">${t.back}</button></div></div>`;
+ panel.scrollTop=0;if(location.hash!=='#guide')history.replaceState(null,'','#guide')}
 function intro(){const t=T[lang],p=PH.intro;
- panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(t.art)}"></figure>${credit(p)}`:'')+`<div class="pad"><h2>${t.introH}</h2>${t.intro.map(x=>`<p>${x}</p>`).join('')}<p class="sub">${t.name}</p><h3>${t.glossH}</h3><dl>${t.gloss.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><h3>${t.courseH}</h3><p class="sub">${t.howto}</p><ul class="list">${SP.map((s,i)=>filter!=='all'&&s.cat!==filter?'':`<li><button data-i="${i}" style="--c:var(--c-${s.cat})"><span class="num">${i+1}</span>${esc(s[lang].name)}<small>${t.cat[s.cat]}</small></button></li>`).join('')}</ul><p class="note">${t.draft}</p></div>`}
-function show(i,move=true){
+ panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(t.art)}"></figure>${credit(p)}`:'')+`<div class="pad"><h2>${t.introH}</h2>${t.intro.map(x=>`<p>${x}</p>`).join('')}<p class="sub">${t.name}</p><h3>${t.glossH}</h3><dl>${t.gloss.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${window.GUIDE?`<div class="row"><button id="guide">${t.gBtn}</button></div>`:''}<h3>${t.courseH}</h3><p class="sub">${t.howto}</p><ul class="list">${SP.map((s,i)=>filter!=='all'&&s.cat!==filter?'':`<li><button data-i="${i}" style="--c:var(--c-${s.cat})"><span class="num">${i+1}</span>${esc(s[lang].name)}<small>${t.cat[s.cat]}</small></button></li>`).join('')}</ul><p class="note">${t.draft}</p></div>`}
+function show(i,move=true){if(i===-2){guideView();return}
  cur=i;[...pinG.children].forEach((p,j)=>p.classList.toggle('on',j===i));
  if(i<0){intro();if(move){fly(home());fly3(null)}if(location.hash)history.replaceState(null,'',location.pathname+location.search);panel.scrollTop=0;return}
  const s=SP[i],c=s[lang],t=T[lang],p=s.photo&&PH[s.photo],ll=D.ll[s.id],sv=KEY&&ll&&media==='sv';
  if(!sv)me.style.display='none';
  const tabs=KEY&&ll?`<div class="tabs"><button data-m="photo" aria-pressed="${!sv}">${t.photo}</button><button data-m="sv" aria-pressed="${!!sv}">${t.sv}</button></div>`:'';
- panel.innerHTML=tabs+(sv?`<div id="svslot"></div>`:p?`<figure><img src="${esc(p.file)}" alt="${esc(c.name)}"></figure>${credit(p)}`:'')+`<div class="pad" style="--c:var(--c-${s.cat})"><div class="tag"><span class="num">${i+1}</span>${t.cat[s.cat]}</div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sub)}</p><p>${esc(c.text)}</p>${c.more.length?`<h3>${t.more}</h3><ul>${c.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<div class="try"><b>${t.try}</b>${esc(c.try)}</div><div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.ja.name.replace(/（.*）/,'')+' 神楽坂')}" target="_blank" rel="noopener">${t.maps}</a>${ll?`<a class="btn" href="${svURL(s.id)}" target="_blank" rel="noopener">${t.svOpen}</a>`:''}</div>${sv?`<p class="note">${t.svNote}</p>`:''}<div class="row"><button id="prev" ${i===0?'disabled':''}>${t.prev}</button><button id="next" ${i===SP.length-1?'disabled':''}>${t.next}</button><button id="back">${t.back}</button></div><p class="note">${t.draft}</p></div>`;
+ panel.innerHTML=tabs+(sv?`<div id="svslot"></div>`:p?`<figure><img src="${esc(p.file)}" alt="${esc(c.name)}"></figure>${credit(p)}`:'')+`<div class="pad" style="--c:var(--c-${s.cat})"><div class="tag"><span class="num">${i+1}</span>${t.cat[s.cat]}</div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.sub)}</p><p>${esc(c.text)}</p>${c.more.length?`<h3>${t.more}</h3><ul>${c.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<div class="try"><b>${t.try}</b>${esc(c.try)}</div>${gBlock(s.id)}<div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.ja.name.replace(/（.*）/,'')+' 神楽坂')}" target="_blank" rel="noopener">${t.maps}</a>${ll?`<a class="btn" href="${svURL(s.id)}" target="_blank" rel="noopener">${t.svOpen}</a>`:''}</div>${sv?`<p class="note">${t.svNote}</p>`:''}<div class="row"><button id="prev" ${i===0?'disabled':''}>${t.prev}</button><button id="next" ${i===SP.length-1?'disabled':''}>${t.next}</button><button id="back">${t.back}</button></div><p class="note">${t.draft}</p></div>`;
  if(sv)mountSV();
  panel.scrollTop=0;if(move)focusOn(s.id);
  if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
 }
-function setFilter(c){filter=c;drawCats();[...pinG.children].forEach((p,j)=>p.classList.toggle('dim',c!=='all'&&SP[j].cat!==c));if(cur<0)intro()}
+function setFilter(c){filter=c;drawCats();[...pinG.children].forEach((p,j)=>p.classList.toggle('dim',c!=='all'&&SP[j].cat!==c));if(cur===-1)intro()}
 function setLang(l){lang=l;try{localStorage.setItem('kgz-lang',l)}catch(e){}document.documentElement.lang=l;const t=T[l];
  document.getElementById('ttl').textContent=t.ttl;document.getElementById('lead').textContent=t.lead;document.getElementById('zall').textContent=t.zall;{const n=nextLook(look);document.getElementById('look').textContent=t[n==='illust'?'lookI':n==='aerial'?'lookA':'look3']}document.title=t.ttl;
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  document.getElementById('labels').innerHTML=LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
 
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='guide'){guideView();return}
  if(b.dataset.m){media=b.dataset.m;show(cur,false)}else if(b.dataset.i)show(+b.dataset.i);else if(b.id==='prev')show(cur-1);else if(b.id==='next')show(cur+1);else if(b.id==='back')show(-1)});
 cats.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.c)});
 document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
@@ -360,12 +375,12 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 const zc=f=>{const r=stage.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)};
 document.getElementById('zin').onclick=()=>zc(.7);document.getElementById('zout').onclick=()=>zc(1.4);document.getElementById('zall').onclick=()=>show(-1);document.getElementById('look').onclick=()=>setLook(nextLook(look));
-const ro=new ResizeObserver(()=>{if(cur<0)vb=home();else vb.h=vb.w/aspect();apply()});ro.observe(stage);
+const ro=new ResizeObserver(()=>{if(cur===-1)vb=home();else vb.h=vb.w/aspect();apply()});ro.observe(stage);
 
 addEventListener('claude:export',e=>e.detail.setRows('#panel',SP.map((s,i)=>({'#':i+1,[T[lang].cat.history&&'name']:s[lang].name,category:T[lang].cat[s.cat],text:s[lang].text,more:s[lang].more.join(' / ')}))));
-const fromHash=()=>SP.findIndex(s=>'#'+s.id===location.hash);
-addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==cur)show(i)});
-setLook(look);const h0=fromHash();vb=home();setLang(lang);if(h0>=0)show(h0)
+const fromHash=()=>location.hash==='#guide'?-2:SP.findIndex(s=>'#'+s.id===location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if((i>=0||i===-2)&&i!==cur)show(i)});
+setLook(look);const h0=fromHash();vb=home();setLang(lang);if(h0>=0||h0===-2)show(h0)
 }
 </script>
 </body>
