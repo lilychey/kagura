@@ -374,3 +374,21 @@ Object.assign(window.GUIDE.spots,{
   "note": false
  }
 });
+Object.assign(window.GUIDE.spots,{
+ "hiroshige": {
+  "facts": [
+   "歌川広重「東都坂尽 牛込神楽坂之図」",
+   "坂の上から牛込御門を見下ろす",
+   "将軍が通る道"
+  ],
+  "core": "Look at this picture. It's a woodblock print by Hiroshige, the most famous landscape artist of Edo. He stood right about here and looked down the slope toward Ushigome Gate, the castle gate by the moat. Back then, both sides were samurai walls - no shops at all!",
+  "more": [
+   "The shogun used this road too - that's one reason the slope was kept so wide and grand.",
+   "Hiroshige also made 'The Fifty-three Stations of the Tokaido' - you may know his prints from museums."
+  ],
+  "hook": "Let's turn around and look the same way Hiroshige did. What's changed?",
+  "m": 3,
+  "added": true,
+  "note": false
+ }
+});
