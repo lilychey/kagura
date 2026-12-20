@@ -83,7 +83,7 @@ spots['canal'] = _along(_mid, 14)
 
 # 横丁（細い路地）：OSMの線にない路地を、スポットから大通りへ向けて描く（形は模式的）
 alleys = []
-for k in ['hyogo', 'kakurenbo', 'shindo', 'kenban', 'kaidan', 'atamiyu', 'katsuno']:
+for k in ['hyogo', 'kakurenbo', 'shindo', 'kenban', 'kaidan', 'atamiyu', 'katsuno', 'honda', 'jizo']:
     u0, v0 = spots[k]; sg = 1 if v0 > 0 else -1
     alleys.append([(round(u0, 2), sg * 2.0), (round(u0, 2), round(v0 * .5, 2)), (round(u0 + 2.5, 2), round(v0 * .55, 2)), (round(u0 + 2.5, 2), round(v0 + sg * 3, 2))])
 roads['alley'] = alleys
