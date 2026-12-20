@@ -315,3 +315,62 @@ Object.assign(window.GUIDE.spots,{
   "note": false
  }
 });
+Object.assign(window.GUIDE.spots,{
+ "kohaku": {
+  "facts": [
+   "神楽坂 石かわ出身の料理人",
+   "ミシュラン 長く三つ星→二つ星"
+  ],
+  "core": "Behind this beautiful stone path is Kohaku, one of Tokyo's top Japanese restaurants. It held three Michelin stars for years and has two now. The chef trained at another famous Kagurazaka restaurant, Ishikawa.",
+  "more": [
+   "Notice how the entrance hides the restaurant - in Japan, the best places often don't show off."
+  ],
+  "hook": "Can you guess how many Michelin stars are hiding in these little lanes?",
+  "m": 2,
+  "added": true,
+  "note": false
+ },
+ "kyorakutei": {
+  "facts": [
+   "石臼挽き 手打ち",
+   "会津のそばの実",
+   "ビブグルマン"
+  ],
+  "core": "This is Kyorakutei, a handmade soba shop. They grind the buckwheat with a millstone, and the buckwheat comes from Aizu in Fukushima. The Michelin Guide gives it a Bib Gourmand - great food for a good price.",
+  "more": [
+   "Soba is a buckwheat noodle. Slurping is polite - it shows you're enjoying it!"
+  ],
+  "hook": "Have you ever tried slurping noodles?",
+  "m": 2,
+  "added": true,
+  "note": false
+ },
+ "issuiryo": {
+  "facts": [
+   "1951年 大工さんの寮",
+   "建築家 高橋博",
+   "登録有形文化財・2016年改修"
+  ],
+  "core": "This rusty old building is Issuiryo. It was built in 1951 as a dormitory for carpenters, by a local architect named Takahashi. It looks ready to fall down, but it's actually a registered cultural property of Japan.",
+  "more": [
+   "It was renovated in 2016 and now has shops and offices inside."
+  ],
+  "hook": "Would you guess this is a national cultural property?",
+  "m": 2,
+  "added": true,
+  "note": false
+ },
+ "ayumi": {
+  "facts": [
+   "高橋博の建築事務所",
+   "ハーフティンバー風",
+   "登録有形文化財"
+  ],
+  "core": "Here's a surprise - a European-style half-timbered house in Tokyo! It was the office of the architect Takahashi, who also built Issuiryo. Today it's a gallery and a registered cultural property.",
+  "more": [],
+  "hook": "Which country does this house remind you of?",
+  "m": 2,
+  "added": true,
+  "note": false
+ }
+});

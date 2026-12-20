@@ -1,5 +1,10 @@
 // 写真のクレジット。Wikimedia Commons の写真（ライセンスに従い表示が必要）。
 window.PHOTOS={
+ "g_kohaku": {"file": "photos/g_kohaku.jpg", "own": true},
+ "g_kyorakutei": {"file": "photos/g_kyorakutei.jpg", "own": true},
+ "g_issuiryo": {"file": "photos/g_issuiryo.jpg", "own": true},
+ "g_ayumi": {"file": "photos/g_ayumi.jpg", "own": true},
+ "g_yarai2": {"file": "photos/g_yarai2.jpg", "own": true},
  "g_atamiyu": {"file": "photos/g_atamiyu.jpg", "own": true},
  "g_fushimi": {"file": "photos/g_fushimi.jpg", "own": true},
  "g_sukeroku": {"file": "photos/g_sukeroku.jpg", "own": true},
