@@ -381,9 +381,9 @@ Object.assign(window.GUIDE.spots,{
    "坂の上から牛込御門を見下ろす",
    "将軍が通る道"
   ],
-  "core": "Look at this picture. It's a woodblock print by Hiroshige, the most famous landscape artist of Edo. He stood right about here and looked down the slope toward Ushigome Gate, the castle gate by the moat. Back then, both sides were samurai walls - no shops at all!",
+  "core": "Look at this picture. It's a woodblock print by Hiroshige, the most famous landscape artist of Edo. He stood right about here and looked down the slope toward Ushigome Gate, the castle gate by the moat. See the gate and turret in the distance? Today it's all shops and restaurants.",
   "more": [
-   "The shogun used this road too - that's one reason the slope was kept so wide and grand.",
+   "The shogun used this road too, on his way out of the castle.",
    "Hiroshige also made 'The Fifty-three Stations of the Tokaido' - you may know his prints from museums."
   ],
   "hook": "Let's turn around and look the same way Hiroshige did. What's changed?",
