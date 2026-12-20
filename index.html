@@ -161,7 +161,7 @@ const T={
   name:'「神楽坂」の名は、神社の祭りで奏でる「神楽」の音が坂に聞こえてきたから、など諸説あります。',
   glossH:'知っておくと楽しい言葉',
   gloss:[['横丁','大通りから入る細い路地'],['花街','芸者さんがいて、料亭でお座敷が開かれる街'],['料亭','座敷で日本料理をいただく、格式ある料理店'],['見番','芸者さんの事務所・稽古場']],
-  courseH:'坂の下から歩くコース',gBtn:'ガイド台本・カンペを開く（研修資料）',gH:'ガイド台本・カンペ',gSpot:'ガイド台本（英語）',gKw:'カンペ',gMin:'目安',gPh:'ガイドの決まり文句',gNote:'研修の台本をそのまま収めています。数字の一部は、地図の本文で公開資料に合わせて直したものと違うことがあります（例：毘沙門天の移転年、芸者さんの人数）。違いは CHECKLIST.md を見てください。',art:'歌川広重「東都坂尽 牛込神楽坂之図」',
+  courseH:'坂の下から歩くコース',gBtn:'ガイド台本・カンペを開く（研修資料）',gSim:'練習スライドの台本（最新版）',gHook:'つかみ→実は',gNotes:'スピーカーノート（台本全文）',gH:'ガイド台本・カンペ',gSpot:'ガイド台本（英語）',gKw:'カンペ',gMin:'目安',gPh:'ガイドの決まり文句',gNote:'研修の台本をそのまま収めています。数字の一部は、地図の本文で公開資料に合わせて直したものと違うことがあります（例：毘沙門天の移転年、芸者さんの人数）。違いは CHECKLIST.md を見てください。',art:'歌川広重「東都坂尽 牛込神楽坂之図」',
   howto:'ドラッグで移動、ピンチやホイールで拡大できます。'},
  en:{ttl:'Kagurazaka Illustrated Map',lead:'Tap a marker to fly there and read its story',all:'All',
   cat:{history:'History',faith:'Temples & shrines',hanamachi:'Geisha quarter',shops:'Old shops & food',local:'Local life',slope:'Slopes & alleys'},
@@ -173,7 +173,7 @@ const T={
   name:'One theory says the name comes from kagura, sacred shrine music that could be heard on the slope. There are several stories.',
   glossH:'Words worth knowing',
   gloss:[['Yokocho','A narrow alley off the main street'],['Hanamachi','A geisha quarter, where geisha entertain at ryotei'],['Ryotei','A refined traditional restaurant with private tatami rooms'],['Kenban','The geisha office and rehearsal hall']],
-  courseH:'Walk it from the bottom of the slope',gBtn:'Open the guide script & cue cards (training notes)',gH:'Guide script & cue cards',gSpot:'Guide script (English)',gKw:'Cue words',gMin:'Time',gPh:'Guide phrases',gNote:'These are the guide-training notes as written (mostly in Japanese). A few figures differ from the fact-checked spot texts (e.g. the year Bishamonten moved, the number of geisha); see CHECKLIST.md.',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
+  courseH:'Walk it from the bottom of the slope',gBtn:'Open the guide script & cue cards (training notes)',gSim:'Practice-slide script (latest)',gHook:'Hook → Actually',gNotes:'Speaker notes (full script)',gH:'Guide script & cue cards',gSpot:'Guide script (English)',gKw:'Cue words',gMin:'Time',gPh:'Guide phrases',gNote:'These are the guide-training notes as written (mostly in Japanese). A few figures differ from the fact-checked spot texts (e.g. the year Bishamonten moved, the number of geisha); see CHECKLIST.md.',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
   howto:'Drag to move; pinch or scroll to zoom.'}
 };
 let look='illust';try{look=localStorage.getItem('kgz-look')||'illust'}catch(e){}
@@ -324,10 +324,14 @@ let cur=-1,filter='all';
 const CATS=['history','faith','hanamachi','shops','local','slope'];
 function drawCats(){const t=T[lang];cats.innerHTML=`<button data-c="all" aria-pressed="${filter==='all'}">${t.all}</button>`+CATS.map(c=>`<button data-c="${c}" aria-pressed="${filter===c}"><span class="dot" style="background:var(--c-${c})"></span>${t.cat[c]}</button>`).join('')}
 function credit(p){return p?`<figcaption>${T[lang].photo}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}</a> / ${esc(p.lic)}${p.mod?' ('+esc(p.mod)+')':''}</figcaption>`:''}
-function gBlock(id){const g=window.GUIDE&&GUIDE.spots[id];if(!g)return'';const t=T[lang];
- return `<details class="gd"><summary>🎤 ${t.gSpot}</summary><p><span class="lb">Core</span>${esc(g.core)}</p>${g.more.length?`<p><span class="lb">More</span></p><ul>${g.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<p><span class="lb">Hook</span>${esc(g.hook)}</p><p class="kw">${t.gKw}: ${g.facts.map(esc).join(' / ')}${g.m?` ・ ${t.gMin} ${g.m}${lang==='ja'?'分':' min'}`:''}</p></details>`}
+const nl=x=>esc(x).replace(/\n/g,'<br>');
+function simStop(st,t){return `<p class="kw">${nl(st.kw)}</p><p><span class="lb">${t.gHook}</span>${nl(st.hook)}</p><ul>${st.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${st.notes?`<details class="gd"><summary>${t.gNotes}</summary><p>${nl(st.notes)}</p></details>`:''}`}
+function gBlock(id){const t=T[lang],sim=window.GUIDE&&GUIDE.sim?GUIDE.sim.stops.filter(x=>x.spots.includes(id)):[];
+ const simH=sim.length?`<details class="gd"><summary>🎬 ${t.gSim}</summary>${sim.map(x=>`<h4>${esc(x.title)}</h4>${simStop(x,t)}`).join('')}</details>`:'';
+ const g=window.GUIDE&&GUIDE.spots[id];if(!g)return simH;
+ return `<details class="gd"><summary>🎤 ${t.gSpot}</summary><p><span class="lb">Core</span>${esc(g.core)}</p>${g.more.length?`<p><span class="lb">More</span></p><ul>${g.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}<p><span class="lb">Hook</span>${esc(g.hook)}</p><p class="kw">${t.gKw}: ${g.facts.map(esc).join(' / ')}${g.m?` ・ ${t.gMin} ${g.m}${lang==='ja'?'分':' min'}`:''}</p></details>`+simH}
 function guideView(){const t=T[lang],G=window.GUIDE;cur=-2;[...pinG.children].forEach(p=>p.classList.remove('on'));
- panel.innerHTML=`<div class="pad gv"><h2>${t.gH}</h2><p class="sub">${esc(G.src)}</p><p class="note" style="margin-top:0;border:0;padding:0">${t.gNote}</p>${G.sections.map((x,i)=>`<details ${i===1?'open':''}><summary>${esc(x.t)}</summary>${x.h}</details>`).join('')}<div class="row"><button id="back">${t.back}</button></div></div>`;
+ panel.innerHTML=`<div class="pad gv"><h2>${t.gH}</h2><p class="sub">${esc(G.src)}</p><p class="note" style="margin-top:0;border:0;padding:0">${t.gNote}</p>${G.sim?`<details open><summary>🎬 ${esc(G.sim.title)}</summary><p class="kw">${esc(G.sim.src)}</p><h4>${esc(G.sim.use[0])}</h4><p>${nl(G.sim.use.slice(1).join('\n'))}</p><h4>${esc(G.sim.rules[0])}</h4><p>${nl(G.sim.rules.slice(1).join('\n'))}</p><h4>${esc(G.sim.trans[0])}</h4><p>${nl(G.sim.trans.slice(1).join('\n'))}</p>${G.sim.stops.map(x=>`<details class="gd"><summary>${esc(x.title)}</summary>${simStop(x,t)}</details>`).join('')}<h4>${esc(G.sim.gold[0])}</h4><p>${nl(G.sim.gold.slice(1).join('\n'))}</p></details>`:''}${G.sections.map((x,i)=>`<details><summary>${esc(x.t)}</summary>${x.h}</details>`).join('')}<div class="row"><button id="back">${t.back}</button></div></div>`;
  panel.scrollTop=0;if(location.hash!=='#guide')history.replaceState(null,'','#guide')}
 function intro(){const t=T[lang],p=PH.intro;
  panel.innerHTML=(p?`<figure><img src="${esc(p.file)}" alt="${esc(t.art)}"></figure>${credit(p)}`:'')+`<div class="pad"><h2>${t.introH}</h2>${t.intro.map(x=>`<p>${x}</p>`).join('')}<p class="sub">${t.name}</p><h3>${t.glossH}</h3><dl>${t.gloss.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${window.GUIDE?`<div class="row"><button id="guide">${t.gBtn}</button></div>`:''}<h3>${t.courseH}</h3><p class="sub">${t.howto}</p><ul class="list">${SP.map((s,i)=>filter!=='all'&&s.cat!==filter?'':`<li><button data-i="${i}" style="--c:var(--c-${s.cat})"><span class="num">${i+1}</span>${esc(s[lang].name)}<small>${t.cat[s.cat]}</small></button></li>`).join('')}</ul><p class="note">${t.draft}</p></div>`}
