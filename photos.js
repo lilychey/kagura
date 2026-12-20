@@ -1,5 +1,10 @@
 // 写真のクレジット。Wikimedia Commons の写真（ライセンスに従い表示が必要）。
 window.PHOTOS={
+ "g_atamiyu": {"file": "photos/g_atamiyu.jpg", "own": true},
+ "g_fushimi": {"file": "photos/g_fushimi.jpg", "own": true},
+ "g_sukeroku": {"file": "photos/g_sukeroku.jpg", "own": true},
+ "g_terauchi": {"file": "photos/g_terauchi.jpg", "own": true},
+ "g_somaya": {"file": "photos/g_somaya.jpg", "own": true},
  "intro": {
   "file": "photos/intro.jpg",
   "by": "Utagawa Hiroshige",
