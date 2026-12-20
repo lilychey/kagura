@@ -146,8 +146,29 @@ def lin(E):
     return [-S * E[1] * PK, S * E[0] * PC * PK,
             S * (E[0] * PC * PK * -139.73 + E[1] * PK * 35.7062 - (UE[0] * E[0] + UE[1] * E[1]))]
 
+# ストリートビューの視点：スポットにいちばん近い車道の上（店内の写真を避ける）と、スポットへの向き
+def _near(p, segs):
+    best = None
+    for sg in segs:
+        for a, b in zip(sg, sg[1:]):
+            dx, dy = b[0] - a[0], b[1] - a[1]; L = dx * dx + dy * dy or 1e-9
+            t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+            q = (a[0] + t * dx, a[1] + t * dy); d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2
+            if best is None or d < best[0]: best = (d, q)
+    return best[1]
+def _bear(a, b):
+    p1, p2, dl = math.radians(a[0]), math.radians(b[0]), math.radians(b[1] - a[1])
+    return round((math.degrees(math.atan2(math.sin(dl) * math.cos(p2), math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl))) + 360) % 360)
+drive = roads['major'] + roads['minor'] + roads['kagura']
+sv = {}
+for k, p in spots.items():
+    q = inv(_near(p, drive))
+    far = math.hypot((q[0] - ll[k][0]) * 111000, (q[1] - ll[k][1]) * 90400) > 50
+    sv[k] = [ll[k][0], ll[k][1], None] if far else [q[0], q[1], _bear(q, ll[k])]  # 車道から遠い路地や境内はその場所のまま
+
 data = {
     'll': ll,
+    'sv': sv,
     'geo': {'u': lin(E1), 'v': lin(E2)},
     'roads': roads, 'moat': moat, 'bank': bank, 'rail': rail, 'rail_ne': rail_ne,
     'spots': spots, 'blds': blds, 'view': {'K': K, 'OX': OX, 'OY': OY, 'W': VW, 'H': VH},
