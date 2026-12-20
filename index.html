@@ -20,6 +20,21 @@
 --w4:light-dark(#c9ccd0,#363b45);--w5:light-dark(#efe3cf,#423b33);
 --roof:light-dark(#4b525c,#22262e);--roof2:light-dark(#6b5b4e,#2a2420);--win:light-dark(transparent,#ffcf7a);
 --c-history:light-dark(#2f4d8a,#7d9be0);--c-faith:#d33a22;--c-hanamachi:light-dark(#8a3f8f,#c98bd0);--c-shops:light-dark(#b9770e,#e0a33c);--c-local:light-dark(#1f7a6c,#4fbfa9)}
+:root[data-look=aerial]{
+--ground:light-dark(#86827a,#202226);--road:light-dark(#5d5e5d,#2b2d31);--main:light-dark(#8d786a,#3c332e);
+--alley:light-dark(#6f6c66,#2a2a2c);--grass:light-dark(#5f6d3d,#1e261a);
+--water1:light-dark(#4f6d60,#17241f);--water2:light-dark(#38524a,#0f1915);
+--tree:light-dark(#3e5a2d,#1b2717);--sakura:light-dark(#9c8a7e,#3a302c);
+--w1:light-dark(#cfcdc7,#4a4b4f);--w2:light-dark(#b5ac9e,#47433e);--w3:light-dark(#8f7b69,#3e3530);
+--w4:light-dark(#a6acb2,#43474d);--w5:light-dark(#dcd8ce,#54514b);
+--roof:light-dark(#4b5058,#2b2e34);--roof2:light-dark(#80583f,#3b2a20)}
+:root[data-look=aerial] .lbl{fill:#fff;stroke:#000a}
+:root[data-look=aerial] .lbl.s{fill:#e6e3dc}
+:root[data-look=aerial] .pin .nm{fill:#fff;stroke:#000a}
+.mk{display:none}:root[data-look=aerial] .mk{display:inline}:root[data-look=aerial] .lan{display:none}:root[data-look=aerial] .kg{stroke:light-dark(#9d8676,#463a33)}
+.shd{display:none}:root[data-look=aerial] .shd{display:inline}
+#grain{position:absolute;inset:0;pointer-events:none;display:none;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-look=aerial] #grain{display:block}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -112,9 +127,9 @@ svg.near .pin .nm,.pin.on .nm,.pin:hover .nm{opacity:1}
    <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--water1)"/><stop offset="1" stop-color="var(--water2)"/></linearGradient></defs>
    <g id="world"></g><g id="pins"></g>
   </svg>
-  <div id="vig"></div>
+  <div id="grain"></div><div id="vig"></div>
   <div id="osm">道路: © OpenStreetMap contributors</div>
-  <div id="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zall" class="wide">全体</button></div>
+  <div id="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="look" class="wide">写真風</button><button id="zall" class="wide">全体</button></div>
  </div>
  <aside id="panel" aria-live="polite"></aside>
 </main>
@@ -137,7 +152,7 @@ let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const T={
  ja:{ttl:'神楽坂イラストマップ',lead:'印をタップすると、その場所へ飛んで物語が読めます',all:'すべて',
   cat:{history:'歴史',faith:'寺社',hanamachi:'花街',shops:'老舗と味',local:'暮らし'},
-  more:'もっと知る',try:'やってみよう',maps:'Googleマップで開く',prev:'← 前へ',next:'次へ →',back:'全体に戻る',zall:'全体',
+  more:'もっと知る',try:'やってみよう',maps:'Googleマップで開く',prev:'← 前へ',next:'次へ →',back:'全体に戻る',zall:'全体',lookA:'上空写真風',lookI:'イラスト',
   photo:'写真',sv:'ストリートビュー',svOpen:'ストリートビューで開く',svNote:'ストリートビューの中を歩くと、地図の青い印も一緒に動きます。地図の道をタップすると、そこへ移動します。',svFail:'ストリートビューを読み込めませんでした（config.js のキーと、Google Cloud の設定を確認してください）。',nophoto:'写真はまだありません',
   draft:'本文はガイド研修のメモをもとに、公開資料で確認・修正したものです（一部、裏付けが取れていない話を含みます）。地図は位置関係をわかりやすくしたイラストで、周りの建物は実在のものではありません。',
   introH:'神楽坂ってどんな街？',
@@ -149,7 +164,7 @@ const T={
   howto:'ドラッグで移動、ピンチやホイールで拡大できます。'},
  en:{ttl:'Kagurazaka Illustrated Map',lead:'Tap a marker to fly there and read its story',all:'All',
   cat:{history:'History',faith:'Temples & shrines',hanamachi:'Geisha quarter',shops:'Old shops & food',local:'Local life'},
-  more:'More to know',try:'Try this',maps:'Open in Google Maps',prev:'← Previous',next:'Next →',back:'Whole map',zall:'All',
+  more:'More to know',try:'Try this',maps:'Open in Google Maps',prev:'← Previous',next:'Next →',back:'Whole map',zall:'All',lookA:'Aerial photo',lookI:'Illustration',
   photo:'Photo',sv:'Street View',svOpen:'Open in Street View',svNote:'Walk around in Street View and the blue marker on the map moves with you. Tap a street on the map to jump there.',svFail:'Street View could not be loaded (check the key in config.js and your Google Cloud settings).',nophoto:'No photo yet',
   draft:'Texts are based on tour-guide training notes, checked against public sources (a few stories are not yet confirmed). The map is an illustration that simplifies positions; the surrounding buildings are not real ones.',
   introH:'What is Kagurazaka?',
@@ -160,7 +175,10 @@ const T={
   courseH:'Walk it from the bottom of the slope',art:'Utagawa Hiroshige, "Ushigome Kagurazaka" (Toto saka zukushi)',
   howto:'Drag to move; pinch or scroll to zoom.'}
 };
+let look='illust';try{look=localStorage.getItem('kgz-look')||'illust'}catch(e){}
+function setLook(l){look=l;document.documentElement.dataset.look=l==='aerial'?'aerial':'';try{localStorage.setItem('kgz-look',l)}catch(e){}const b=document.getElementById('look');if(b)b.textContent=l==='aerial'?T[lang].lookI:T[lang].lookA}
 let lang='ja';try{lang=localStorage.getItem('kgz-lang')||(navigator.language.startsWith('ja')?'ja':'en')}catch(e){}
+setLook(look);
 
 // ---- 地形を描く
 let out=`<rect x="-2000" y="-2000" width="6000" height="6000" fill="var(--ground)"/>`;
@@ -169,14 +187,15 @@ out+=`<polygon points="${pts(D.moat.map(p=>P(p[0],p[1])))}" fill="url(#wg)"/>`;
 out+=line(D.bank,6,'var(--grass)');
 for(const r of[D.rail,D.rail_ne]){out+=line(r,9,'light-dark(#b7b1a6,#3a3d44)');out+=line(r,1.4,'light-dark(#6d6a64,#777)','stroke-dasharray="1 3"')}
 for(const s of D.roads.major)out+=line(s,15,'var(--road)');
+for(const s of D.roads.major)out+=line(s,.8,'#fff','class="mk" stroke-dasharray="6 6" stroke-opacity=".75"');
 for(const s of D.roads.minor)out+=line(s,5,'var(--alley)');
 for(const s of D.roads.alley||[])out+=line(s,4.5,'var(--alley)');
-for(const s of D.roads.kagura)out+=line(s,19,'color-mix(in srgb,var(--shu) 55%,var(--main))');
+for(const s of D.roads.kagura)out+=line(s,19,'color-mix(in srgb,var(--shu) 55%,var(--main))','class="kg"');
 for(const s of D.roads.kagura)out+=line(s,14,'var(--main)');
 // 水面のきらめき
 for(let i=0;i<40;i++){const a=D.moat[Math.floor(rnd()*D.moat.length/2)],b=D.moat[D.moat.length-1-Math.floor(rnd()*D.moat.length/2)];const t=rnd();const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t;const[x,y]=P(u,v);out+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+6)}" y2="${f1(y+3.5)}" stroke="#fff" stroke-opacity=".4" stroke-width="1.3"/>`}
 
-const items=[];
+const items=[];let shd='';
 function box(u0,u1,v0,v1,h,c,roof,win=true){
  let s=`<g class="${c}">`+poly([P(u0,v1),P(u1,v1),P(u1,v1,h),P(u0,v1,h)],'l')+poly([P(u1,v0),P(u1,v1),P(u1,v1,h),P(u1,v0,h)],'r');
  if(win&&h>18){const fl=Math.floor(h/10);for(let f=0;f<fl;f++)for(let uu=u0+.8;uu<u1-1;uu+=2)if(rnd()<.45){const hh=5+f*10;s+=poly([P(uu,v1,hh),P(uu+.9,v1,hh),P(uu+.9,v1,hh+4),P(uu,v1,hh+4)],'win')}}
@@ -184,6 +203,7 @@ function box(u0,u1,v0,v1,h,c,roof,win=true){
   s+=poly([P(u0-.3,v0-.3,h),P(u1+.3,v0-.3,h),P(u1+.3,vm,h+r),P(u0-.3,vm,h+r)],rc+' b')+poly([P(u0-.3,vm,h+r),P(u1+.3,vm,h+r),P(u1+.3,v1+.3,h),P(u0-.3,v1+.3,h)],rc)+poly([P(u1,v0,h),P(u1,vm,h+r),P(u1,v1,h)],'r');
  }else s+=poly([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],'t');
  items.push({d:u1+v1,s:s+'</g>'});
+ const dv=h*.3+(roof?roof.r*.3:0);shd+=poly([P(u0,v0),P(u1,v0),P(u1,v1+dv),P(u0,v1+dv)],'');
 }
 function tree(u,v,r=5,c='var(--tree)'){const[x,y]=P(u,v);
  items.push({d:u+v,s:`<ellipse cx="${f1(x+2)}" cy="${f1(y)}" rx="${f1(r*.9)}" ry="${f1(r*.4)}" fill="#000" opacity=".12"/><rect x="${f1(x-.8)}" y="${f1(y-6)}" width="1.6" height="6" fill="var(--roof2)"/><circle cx="${f1(x)}" cy="${f1(y-6-r*.6)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(x-r*.3)}" cy="${f1(y-6-r*.9)}" r="${f1(r*.45)}" fill="#fff" opacity=".18"/>`})}
@@ -206,9 +226,9 @@ for(const id of['akagi','tsukudo','daijingu']){const[u,v]=at(id);const big=id===
 // 外濠の桜
 for(let i=0;i<D.bank.length-1;i++){const a=D.bank[i],b=D.bank[i+1];const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let j=0;j<n;j++){const t=j/n;tree(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,4,'var(--sakura)')}}
 // 坂の提灯
-for(const s of D.roads.kagura.slice(0,-1))for(let i=0;i<s.length-1;i+=1){const a=s[i],b=s[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<L;t+=7){const u=a[0]+(b[0]-a[0])*t/L,v=a[1]+(b[1]-a[1])*t/L;for(const o of[-2.6,2.6]){const[x,y]=P(u-o*.45,v+o,6);items.push({d:u+v+o,s:`<circle cx="${f1(x)}" cy="${f1(y)}" r="4" class="glow"/><rect x="${f1(x-1)}" y="${f1(y-1.6)}" width="2" height="3.2" rx="1" fill="var(--shu)"/>`})}}}
+for(const s of D.roads.kagura.slice(0,-1))for(let i=0;i<s.length-1;i+=1){const a=s[i],b=s[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<L;t+=7){const u=a[0]+(b[0]-a[0])*t/L,v=a[1]+(b[1]-a[1])*t/L;for(const o of[-2.6,2.6]){const[x,y]=P(u-o*.45,v+o,6);items.push({d:u+v+o,s:`<g class="lan"><circle cx="${f1(x)}" cy="${f1(y)}" r="4" class="glow"/><rect x="${f1(x-1)}" y="${f1(y-1.6)}" width="2" height="3.2" rx="1" fill="var(--shu)"/></g>`})}}}
 items.sort((a,b)=>a.d-b.d);
-out+=items.map(i=>i.s).join('');
+out+=`<g class="shd" fill="#000" fill-opacity=".28">${shd}</g>`+items.map(i=>i.s).join('');
 
 // 地名ラベル（道に沿って傾ける）
 const LB={ja:[],en:[]};
@@ -299,7 +319,7 @@ function show(i,move=true){
 }
 function setFilter(c){filter=c;drawCats();[...pinG.children].forEach((p,j)=>p.classList.toggle('dim',c!=='all'&&SP[j].cat!==c));if(cur<0)intro()}
 function setLang(l){lang=l;try{localStorage.setItem('kgz-lang',l)}catch(e){}document.documentElement.lang=l;const t=T[l];
- document.getElementById('ttl').textContent=t.ttl;document.getElementById('lead').textContent=t.lead;document.getElementById('zall').textContent=t.zall;document.title=t.ttl;
+ document.getElementById('ttl').textContent=t.ttl;document.getElementById('lead').textContent=t.lead;document.getElementById('zall').textContent=t.zall;document.getElementById('look').textContent=look==='aerial'?t.lookI:t.lookA;document.title=t.ttl;
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  document.getElementById('labels').innerHTML=LB[l].join('');drawPins();drawCats();setFilter(filter);apply();show(cur,false)}
 
@@ -328,7 +348,7 @@ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){s
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
 const zc=f=>{const r=stage.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2)};
-document.getElementById('zin').onclick=()=>zc(.7);document.getElementById('zout').onclick=()=>zc(1.4);document.getElementById('zall').onclick=()=>show(-1);
+document.getElementById('zin').onclick=()=>zc(.7);document.getElementById('zout').onclick=()=>zc(1.4);document.getElementById('zall').onclick=()=>show(-1);document.getElementById('look').onclick=()=>setLook(look==='aerial'?'illust':'aerial');
 const ro=new ResizeObserver(()=>{if(cur<0)vb=home();else vb.h=vb.w/aspect();apply()});ro.observe(stage);
 
 addEventListener('claude:export',e=>e.detail.setRows('#panel',SP.map((s,i)=>({'#':i+1,[T[lang].cat.history&&'name']:s[lang].name,category:T[lang].cat[s.cat],text:s[lang].text,more:s[lang].more.join(' / ')}))));
